@@ -72,7 +72,7 @@ public class MyLabSMP extends JavaPlugin {
                 return true;
             }
 
-            if (args.length < 5 || !args[1].equalsIgnoreCase("spawner")) {
+            if (args.length < 4 || !args[1].equalsIgnoreCase("spawner")) {
                 admin.sendMessage(ChatColor.YELLOW
                         + "Usage: /give <player> spawner <amount> <mob>");
                 return true;
