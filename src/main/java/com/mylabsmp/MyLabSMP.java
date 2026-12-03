@@ -1,31 +1,61 @@
 
 package com.mylabsmp;
 
-import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class MyLabSMP extends JavaPlugin {
 
     private static MyLabSMP instance;
+    private EconomyManager economy;
 
     @Override
     public void onEnable() {
         instance = this;
 
-        getLogger().info("================================");
-        getLogger().info("       MY LAB SMP ENABLED");
-        getLogger().info("================================");
+        saveDefaultConfig();
+        economy = new EconomyManager(this);
 
-        getServer().getOnlinePlayers().forEach(player ->
-                player.sendMessage(ChatColor.GOLD + "[MyLabSMP] "
-                        + ChatColor.GREEN + "Plugin byl zapnut!")
-        );
+        getLogger().info("MY LAB SMP ENABLED!");
     }
 
     @Override
     public void onDisable() {
-        getLogger().info("MyLabSMP has been disabled.");
+        if (economy != null) {
+            economy.saveBalances();
+        }
+    }
+
+    @Override
+    public boolean onCommand(
+            CommandSender sender,
+            Command command,
+            String label,
+            String[] args) {
+
+        if (command.getName().equalsIgnoreCase("bal")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("Only players can use this command.");
+                return true;
+            }
+
+            double balance = economy.getBalance(player.getUniqueId());
+
+            player.sendMessage(ChatColor.GOLD + "Your balance: "
+                    + ChatColor.GREEN + String.format("%.2f", balance)
+                    + " $");
+
+            return true;
+        }
+
+        return false;
+    }
+
+    public EconomyManager getEconomy() {
+        return economy;
     }
 
     public static MyLabSMP getInstance() {
