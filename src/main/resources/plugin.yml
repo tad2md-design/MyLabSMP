@@ -1,0 +1,35 @@
+
+name: MyLabSMP
+version: 1.0
+main: com.mylabsmp.MyLabSMP
+api-version: '26.3'
+author: Tad7js
+description: Custom MyLabSMP survival plugin
+
+commands:
+  bal:
+    description: Shows your balance
+  shop:
+    description: Opens the shop
+  sell:
+    description: Sells items
+  orders:
+    description: Opens orders
+  ah:
+    description: Opens auction house
+  rtp:
+    description: Random teleport
+  home:
+    description: Teleports home
+  sethome:
+    description: Sets your home
+  tpa:
+    description: Requests teleport
+  spawn:
+    description: Teleports to spawn
+  team:
+    description: Team management
+  admin:
+    description: Admin management
+  gift:
+    description: Admin gift menu
