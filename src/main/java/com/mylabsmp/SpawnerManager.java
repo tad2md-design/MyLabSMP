@@ -3,32 +3,62 @@ package com.mylabsmp;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 public class SpawnerManager {
 
     private final MyLabSMP plugin;
 
     private final Map<String, Double> spawnerIncomes = new HashMap<>();
-    private final Map<Location, String> placedSpawners = new HashMap<>();
+    private final Map<String, PlacedSpawner> placedSpawners = new HashMap<>();
 
     private BukkitTask incomeTask;
+    private long lastSave = 0;
+
+    private static class PlacedSpawner {
+        private final String mob;
+        private final UUID owner;
+        private final String world;
+        private final int x;
+        private final int y;
+        private final int z;
+        private long lastPaid;
+
+        private PlacedSpawner(
+                String mob,
+                UUID owner,
+                String world,
+                int x,
+                int y,
+                int z,
+                long lastPaid) {
+
+            this.mob = mob;
+            this.owner = owner;
+            this.world = world;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.lastPaid = lastPaid;
+        }
+    }
 
     public SpawnerManager(MyLabSMP plugin) {
         this.plugin = plugin;
 
         loadMobIncomes();
+        loadPlacedSpawners();
+        payOfflineEarnings();
         startIncomeTask();
     }
 
     private void loadMobIncomes() {
-
-        // HOSTILE MOBS
 
         add("Zombie", 0.5);
         add("Skeleton", 0.5);
@@ -67,8 +97,6 @@ public class SpawnerManager {
         add("Creaking", 10);
         add("Ender Dragon", 2000);
         add("Wither", 500);
-
-        // PASSIVE AND NEUTRAL MOBS
 
         add("Cow", 1);
         add("Pig", 1);
@@ -118,7 +146,7 @@ public class SpawnerManager {
         add("Zombie Villager", 10);
 
         ConfigurationSection section =
-                plugin.getConfig().getConfigurationSection("money-spawners");
+                plugin.getConfig().getConfigurationSection("money-spawner-incomes");
 
         if (section != null) {
             for (String key : section.getKeys(false)) {
@@ -133,6 +161,129 @@ public class SpawnerManager {
         spawnerIncomes.put(mob, income);
     }
 
+    private void loadPlacedSpawners() {
+        ConfigurationSection section =
+                plugin.getConfig().getConfigurationSection("placed-spawners");
+
+        if (section == null) return;
+
+        for (String key : section.getKeys(false)) {
+            String path = "placed-spawners." + key;
+
+            try {
+                PlacedSpawner spawner = new PlacedSpawner(
+                        plugin.getConfig().getString(path + ".mob"),
+                        UUID.fromString(plugin.getConfig().getString(path + ".owner")),
+                        plugin.getConfig().getString(path + ".world"),
+                        plugin.getConfig().getInt(path + ".x"),
+                        plugin.getConfig().getInt(path + ".y"),
+                        plugin.getConfig().getInt(path + ".z"),
+                        plugin.getConfig().getLong(path + ".last-paid")
+                );
+
+                if (spawner.mob != null && spawnerIncomes.containsKey(spawner.mob)) {
+                    placedSpawners.put(key, spawner);
+                }
+
+            } catch (Exception exception) {
+                plugin.getLogger().warning(
+                        "Could not load Money Spawner: " + key
+                );
+            }
+        }
+    }
+
+    public boolean registerSpawner(Location location, String mob, UUID owner) {
+        if (location.getWorld() == null) return false;
+        if (!spawnerIncomes.containsKey(mob)) return false;
+
+        String key = getKey(location);
+
+        PlacedSpawner spawner = new PlacedSpawner(
+                mob,
+                owner,
+                location.getWorld().getName(),
+                location.getBlockX(),
+                location.getBlockY(),
+                location.getBlockZ(),
+                System.currentTimeMillis()
+        );
+
+        placedSpawners.put(key, spawner);
+        saveSpawners();
+
+        return true;
+    }
+
+    public void removeSpawner(Location location) {
+        placedSpawners.remove(getKey(location));
+        saveSpawners();
+    }
+
+    private String getKey(Location location) {
+        return location.getWorld().getName()
+                + "_" + location.getBlockX()
+                + "_" + location.getBlockY()
+                + "_" + location.getBlockZ();
+    }
+
+    private void payOfflineEarnings() {
+        long now = System.currentTimeMillis();
+
+        for (PlacedSpawner spawner : placedSpawners.values()) {
+            long elapsed = Math.max(0, now - spawner.lastPaid);
+            double seconds = elapsed / 1000.0;
+
+            double income = spawnerIncomes.getOrDefault(spawner.mob, 0.0);
+
+            if (income > 0 && seconds > 0) {
+                plugin.getEconomy().addMoney(
+                        spawner.owner,
+                        income * seconds
+                );
+            }
+
+            spawner.lastPaid = now;
+        }
+
+        saveSpawners();
+    }
+
+    private void startIncomeTask() {
+        incomeTask = Bukkit.getScheduler().runTaskTimer(
+                plugin,
+                () -> {
+                    long now = System.currentTimeMillis();
+
+                    for (PlacedSpawner spawner : placedSpawners.values()) {
+                        long elapsed = Math.max(0, now - spawner.lastPaid);
+                        double seconds = elapsed / 1000.0;
+
+                        if (seconds <= 0) continue;
+
+                        double income =
+                                spawnerIncomes.getOrDefault(spawner.mob, 0.0);
+
+                        if (income > 0) {
+                            plugin.getEconomy().addMoney(
+                                    spawner.owner,
+                                    income * seconds
+                            );
+                        }
+
+                        spawner.lastPaid = now;
+                    }
+
+                    if (now - lastSave >= 60000) {
+                        saveSpawners();
+                        lastSave = now;
+                    }
+                },
+                20L,
+                20L
+        );
+    }
+
     public double getIncome(String mob) {
         return spawnerIncomes.getOrDefault(mob, 0.0);
     }
@@ -141,52 +292,27 @@ public class SpawnerManager {
         return Map.copyOf(spawnerIncomes);
     }
 
-    public void registerSpawner(Location location, String mob, double income) {
-        if (!spawnerIncomes.containsKey(mob)) {
-            return;
-        }
-
-        placedSpawners.put(location, mob);
-    }
-
-    public void removeSpawner(Location location) {
-        placedSpawners.remove(location);
-    }
-
-    private void startIncomeTask() {
-        incomeTask = Bukkit.getScheduler().runTaskTimer(
-                plugin,
-                () -> {
-                    for (Map.Entry<Location, String> entry
-                            : placedSpawners.entrySet()) {
-
-                        Location location = entry.getKey();
-                        String mob = entry.getValue();
-
-                        if (location.getWorld() == null) {
-                            continue;
-                        }
-
-                        if (location.getBlock().getType() != Material.SPAWNER) {
-                            continue;
-                        }
-
-                        double income = getIncome(mob);
-
-                        // Skutečné připisování peněz doplníme v další části.
-                    }
-                },
-                20L,
-                20L
-        );
-    }
-
     public void saveSpawners() {
         for (Map.Entry<String, Double> entry : spawnerIncomes.entrySet()) {
             plugin.getConfig().set(
-                    "money-spawners." + entry.getKey(),
+                    "money-spawner-incomes." + entry.getKey(),
                     entry.getValue()
             );
+        }
+
+        plugin.getConfig().set("placed-spawners", null);
+
+        for (Map.Entry<String, PlacedSpawner> entry : placedSpawners.entrySet()) {
+            String path = "placed-spawners." + entry.getKey();
+            PlacedSpawner spawner = entry.getValue();
+
+            plugin.getConfig().set(path + ".mob", spawner.mob);
+            plugin.getConfig().set(path + ".owner", spawner.owner.toString());
+            plugin.getConfig().set(path + ".world", spawner.world);
+            plugin.getConfig().set(path + ".x", spawner.x);
+            plugin.getConfig().set(path + ".y", spawner.y);
+            plugin.getConfig().set(path + ".z", spawner.z);
+            plugin.getConfig().set(path + ".last-paid", spawner.lastPaid);
         }
 
         plugin.saveConfig();
@@ -196,5 +322,7 @@ public class SpawnerManager {
         if (incomeTask != null) {
             incomeTask.cancel();
         }
+
+        saveSpawners();
     }
 }
