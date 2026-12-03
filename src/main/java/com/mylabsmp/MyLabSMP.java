@@ -13,6 +13,7 @@ public class MyLabSMP extends JavaPlugin {
 
     private EconomyManager economy;
     private SellManager sellManager;
+    private SpawnerManager spawnerManager;
 
     @Override
     public void onEnable() {
@@ -22,8 +23,8 @@ public class MyLabSMP extends JavaPlugin {
 
         economy = new EconomyManager(this);
         sellManager = new SellManager(this);
+        spawnerManager = new SpawnerManager(this);
 
-        // Automatické ukládání každých 60 sekund
         getServer().getScheduler().runTaskTimer(
                 this,
                 () -> economy.saveBalances(),
@@ -42,6 +43,11 @@ public class MyLabSMP extends JavaPlugin {
             economy.saveBalances();
         }
 
+        if (spawnerManager != null) {
+            spawnerManager.stop();
+            spawnerManager.saveSpawners();
+        }
+
         getLogger().info("MyLabSMP has been disabled.");
     }
 
@@ -58,7 +64,6 @@ public class MyLabSMP extends JavaPlugin {
         }
 
         if (command.getName().equalsIgnoreCase("bal")) {
-
             double balance = economy.getBalance(player.getUniqueId());
 
             player.sendMessage(
