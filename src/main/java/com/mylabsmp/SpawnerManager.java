@@ -2,18 +2,13 @@
 package com.mylabsmp;
 
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.World;
-import org.bukkit.block.Block;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 public class SpawnerManager {
 
@@ -43,9 +38,7 @@ public class SpawnerManager {
 
     public void registerSpawner(Location location, String mob, double income) {
         spawnerIncomes.put(mob.toUpperCase(), income);
-
         placedSpawners.put(location, mob.toUpperCase());
-
         saveSpawners();
     }
 
@@ -70,9 +63,10 @@ public class SpawnerManager {
                             continue;
                         }
 
-                        double income = spawnerIncomes.getOrDefault(mob, 0.0);
+                        double income =
+                                spawnerIncomes.getOrDefault(mob, 0.0);
 
-                        // Výdělek přidáme v dalším kroku.
+                        // Výdělek doplníme v další části.
                     }
                 },
                 20L,
