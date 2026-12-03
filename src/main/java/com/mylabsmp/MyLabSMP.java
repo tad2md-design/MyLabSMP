@@ -11,13 +11,15 @@ public class MyLabSMP extends JavaPlugin {
 
     private static MyLabSMP instance;
     private EconomyManager economy;
+    private SellManager sellManager;
 
     @Override
     public void onEnable() {
         instance = this;
-
         saveDefaultConfig();
+
         economy = new EconomyManager(this);
+        sellManager = new SellManager(this);
 
         getLogger().info("MY LAB SMP ENABLED!");
     }
@@ -30,24 +32,24 @@ public class MyLabSMP extends JavaPlugin {
     }
 
     @Override
-    public boolean onCommand(
-            CommandSender sender,
-            Command command,
-            String label,
-            String[] args) {
+    public boolean onCommand(CommandSender sender, Command command,
+                              String label, String[] args) {
+
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage("Only players can use this command.");
+            return true;
+        }
 
         if (command.getName().equalsIgnoreCase("bal")) {
-            if (!(sender instanceof Player player)) {
-                sender.sendMessage("Only players can use this command.");
-                return true;
-            }
-
             double balance = economy.getBalance(player.getUniqueId());
 
             player.sendMessage(ChatColor.GOLD + "Your balance: "
-                    + ChatColor.GREEN + String.format("%.2f", balance)
-                    + " $");
+                    + ChatColor.GREEN + String.format("%.2f", balance) + " $");
+            return true;
+        }
 
+        if (command.getName().equalsIgnoreCase("sell")) {
+            sellManager.sellAll(player);
             return true;
         }
 
