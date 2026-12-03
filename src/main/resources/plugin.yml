@@ -22,7 +22,7 @@ commands:
   home:
     description: Teleports home
   sethome:
-    description: Sets your home
+    description: Sets home
   tpa:
     description: Requests teleport
   spawn:
@@ -33,3 +33,5 @@ commands:
     description: Admin management
   gift:
     description: Admin gift menu
+  give:
+    description: Gives a Money Spawner
