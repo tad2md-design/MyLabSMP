@@ -10,18 +10,30 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class MyLabSMP extends JavaPlugin {
 
     private static MyLabSMP instance;
+
     private EconomyManager economy;
     private SellManager sellManager;
 
     @Override
     public void onEnable() {
         instance = this;
+
         saveDefaultConfig();
 
         economy = new EconomyManager(this);
         sellManager = new SellManager(this);
 
-        getLogger().info("MY LAB SMP ENABLED!");
+        // Automatické ukládání každých 60 sekund
+        getServer().getScheduler().runTaskTimer(
+                this,
+                () -> economy.saveBalances(),
+                1200L,
+                1200L
+        );
+
+        getLogger().info("================================");
+        getLogger().info("       MY LAB SMP ENABLED");
+        getLogger().info("================================");
     }
 
     @Override
@@ -29,11 +41,16 @@ public class MyLabSMP extends JavaPlugin {
         if (economy != null) {
             economy.saveBalances();
         }
+
+        getLogger().info("MyLabSMP has been disabled.");
     }
 
     @Override
-    public boolean onCommand(CommandSender sender, Command command,
-                              String label, String[] args) {
+    public boolean onCommand(
+            CommandSender sender,
+            Command command,
+            String label,
+            String[] args) {
 
         if (!(sender instanceof Player player)) {
             sender.sendMessage("Only players can use this command.");
@@ -41,10 +58,16 @@ public class MyLabSMP extends JavaPlugin {
         }
 
         if (command.getName().equalsIgnoreCase("bal")) {
+
             double balance = economy.getBalance(player.getUniqueId());
 
-            player.sendMessage(ChatColor.GOLD + "Your balance: "
-                    + ChatColor.GREEN + String.format("%.2f", balance) + " $");
+            player.sendMessage(
+                    ChatColor.GOLD + "Your balance: "
+                    + ChatColor.GREEN
+                    + String.format("%.2f", balance)
+                    + " $"
+            );
+
             return true;
         }
 
