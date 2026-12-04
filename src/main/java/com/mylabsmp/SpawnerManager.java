@@ -8,6 +8,8 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Entity;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -234,6 +236,46 @@ public class SpawnerManager implements Listener {
 
         event.getPlayer().sendMessage(
                 ChatColor.GREEN + "You placed a " + mob + " Money Spawner!"
+        );
+    }
+
+    @EventHandler
+    public void onMobDeath(EntityDeathEvent event) {
+        Player killer = event.getEntity().getKiller();
+
+        if (killer == null) {
+            return;
+        }
+
+        String mob = event.getEntity().getType().name()
+                .replace('_', ' ');
+
+        String matchingMob = null;
+        for (String availableMob : spawnerIncomes.keySet()) {
+            if (availableMob.equalsIgnoreCase(mob)) {
+                matchingMob = availableMob;
+                break;
+            }
+        }
+
+        if (matchingMob == null) {
+            return;
+        }
+
+        ItemStack spawnerItem = createSpawnerItem(matchingMob, 1);
+        if (spawnerItem == null) {
+            return;
+        }
+
+        Entity entity = event.getEntity();
+        entity.getWorld().dropItemNaturally(
+                entity.getLocation(),
+                spawnerItem
+        );
+
+        killer.sendMessage(
+                ChatColor.GREEN + "You received a "
+                + matchingMob + " Money Spawner!"
         );
     }
 
