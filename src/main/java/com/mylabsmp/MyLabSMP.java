@@ -3,181 +3,70 @@ package com.mylabsmp;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 
-import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
-public class MyLabSMP extends JavaPlugin {
+public class SidebarManager {
 
-    private static MyLabSMP instance;
+    private final MyLabSMP plugin;
+    private final Map<UUID, Scoreboard> boards = new HashMap<>();
 
-    private EconomyManager economy;
-    private SellManager sellManager;
-    private SpawnerManager spawnerManager;
-    private TeamManager teamManager;
-
-    @Override
-    public void onEnable() {
-        instance = this;
-
-        saveDefaultConfig();
-
-        economy = new EconomyManager(this);
-        sellManager = new SellManager(this);
-        spawnerManager = new SpawnerManager(this);
-        teamManager = new TeamManager(this);
-
-        getServer().getScheduler().runTaskTimer(
-                this,
-                () -> economy.saveBalances(),
-                1200L,
-                1200L
-        );
-
-        getLogger().info("MY LAB SMP ENABLED");
+    public SidebarManager(MyLabSMP plugin) {
+        this.plugin = plugin;
     }
 
-    @Override
-    public void onDisable() {
-        if (economy != null) {
-            economy.saveBalances();
-        }
+    public void update(Player player) {
+        UUID uuid = player.getUniqueId();
 
-        if (spawnerManager != null) {
-            spawnerManager.stop();
-            spawnerManager.saveSpawners();
-        }
+        Scoreboard board = boards.get(uuid);
 
-        getLogger().info("MyLabSMP has been disabled.");
-    }
+        if (board == null) {
+            board = Bukkit.getScoreboardManager().getNewScoreboard();
 
-    @Override
-    public boolean onCommand(
-            CommandSender sender,
-            Command command,
-            String label,
-            String[] args) {
-
-        if (command.getName().equalsIgnoreCase("give")) {
-
-            if (!(sender instanceof Player admin)) {
-                sender.sendMessage("Only players can use this command.");
-                return true;
-            }
-
-            if (!admin.getName().equalsIgnoreCase("Tad7js")) {
-                admin.sendMessage(ChatColor.RED + "You are not allowed to use this command!");
-                return true;
-            }
-
-            if (args.length < 4 || !args[1].equalsIgnoreCase("spawner")) {
-                admin.sendMessage(ChatColor.YELLOW
-                        + "Usage: /give <player> spawner <amount> <mob>");
-                return true;
-            }
-
-            Player target = Bukkit.getPlayerExact(args[0]);
-
-            if (target == null) {
-                admin.sendMessage(ChatColor.RED + "Player is not online!");
-                return true;
-            }
-
-            int amount;
-
-            try {
-                amount = Integer.parseInt(args[2]);
-            } catch (NumberFormatException exception) {
-                admin.sendMessage(ChatColor.RED + "Invalid amount!");
-                return true;
-            }
-
-            if (amount < 1 || amount > 64) {
-                admin.sendMessage(ChatColor.RED + "Amount must be between 1 and 64!");
-                return true;
-            }
-
-            String requestedMob = String.join(
-                    " ",
-                    Arrays.copyOfRange(args, 3, args.length)
+            Objective objective = board.registerNewObjective(
+                    "mylabsmp",
+                    "dummy",
+                    ChatColor.GOLD + "" + ChatColor.BOLD + "MY LAB SMP"
             );
 
-            String mob = null;
+            objective.setDisplaySlot(DisplaySlot.SIDEBAR);
 
-            for (String availableMob : spawnerManager.getAllIncomes().keySet()) {
-                if (availableMob.equalsIgnoreCase(requestedMob)) {
-                    mob = availableMob;
-                    break;
-                }
+            for (int i = 0; i < 5; i++) {
+                String entry = ChatColor.values()[i].toString();
+
+                Team team = board.registerNewTeam("line" + i);
+                team.addEntry(entry);
+                objective.getScore(entry).setScore(5 - i);
             }
 
-            if (mob == null) {
-                admin.sendMessage(ChatColor.RED + "Unknown Money Spawner mob!");
-                return true;
-            }
-
-            ItemStack item = spawnerManager.createSpawnerItem(mob, amount);
-
-            if (item == null) {
-                admin.sendMessage(ChatColor.RED + "Could not create spawner!");
-                return true;
-            }
-
-            target.getInventory().addItem(item);
-
-            admin.sendMessage(ChatColor.GREEN + "Given "
-                    + amount + " " + mob + " Money Spawner(s) to "
-                    + target.getName() + "!");
-
-            target.sendMessage(ChatColor.GOLD + "You received "
-                    + amount + " " + mob + " Money Spawner(s)!");
-
-            return true;
+            boards.put(uuid, board);
         }
 
-        if (!(sender instanceof Player player)) {
-            sender.sendMessage("Only players can use this command.");
-            return true;
-        }
+        setLine(board, 0, ChatColor.GRAY + "----------------");
+        setLine(board, 1, ChatColor.YELLOW + "Money: "
+                + ChatColor.GREEN
+                + String.format("%.2f", plugin.getEconomy()
+                .getBalance(uuid)) + " $");
+        setLine(board, 2, ChatColor.YELLOW + "Spawner Income: "
+                + ChatColor.GREEN + "Soon");
+        setLine(board, 3, ChatColor.GRAY + "----------------");
+        setLine(board, 4, ChatColor.AQUA + "MY LAB SMP");
 
-        if (command.getName().equalsIgnoreCase("team")) {
-            return teamManager.handleCommand(player, args);
-        }
-
-        if (command.getName().equalsIgnoreCase("bal")) {
-            double balance = economy.getBalance(player.getUniqueId());
-
-            player.sendMessage(
-                    ChatColor.GOLD + "Your balance: "
-                    + ChatColor.GREEN
-                    + String.format("%.2f", balance)
-                    + " $"
-            );
-
-            return true;
-        }
-
-        if (command.getName().equalsIgnoreCase("sell")) {
-            sellManager.sellAll(player);
-            return true;
-        }
-
-        return false;
+        player.setScoreboard(board);
     }
 
-    public EconomyManager getEconomy() {
-        return economy;
-    }
+    private void setLine(Scoreboard board, int index, String text) {
+        Team team = board.getTeam("line" + index);
 
-    public TeamManager getTeamManager() {
-        return teamManager;
-    }
-
-    public static MyLabSMP getInstance() {
-        return instance;
+        if (team != null) {
+            team.setPrefix(text);
+        }
     }
 }
