@@ -6,7 +6,6 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -66,6 +65,7 @@ public class SpawnerManager implements Listener {
     }
 
     private void loadMobIncomes() {
+        // Hostile mobs
         add("Zombie", 0.5);
         add("Skeleton", 0.5);
         add("Creeper", 2);
@@ -104,6 +104,15 @@ public class SpawnerManager implements Listener {
         add("Ender Dragon", 2000);
         add("Wither", 500);
 
+        // Newly added mobs
+        add("Camel Husk", 10);
+        add("Giant", 100);
+        add("Illusioner", 30);
+        add("Parched", 5);
+        add("Sulfur Cube", 10);
+        add("Zombie Nautilus", 10);
+
+        // Animals
         add("Cow", 1);
         add("Pig", 1);
         add("Sheep", 1);
@@ -150,6 +159,9 @@ public class SpawnerManager implements Listener {
         add("Skeleton Horse", 10);
         add("Zombie Horse", 10);
         add("Zombie Villager", 10);
+
+        // Water mobs
+        add("Nautilus", 20);
 
         ConfigurationSection section =
                 plugin.getConfig().getConfigurationSection("money-spawner-incomes");
