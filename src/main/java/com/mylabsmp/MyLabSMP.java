@@ -20,6 +20,7 @@ public class MyLabSMP extends JavaPlugin {
     private SpawnerManager spawnerManager;
     private TeamManager teamManager;
     private SidebarManager sidebarManager;
+    private SpawnProtectionManager spawnProtectionManager;
 
     @Override
     public void onEnable() {
@@ -32,6 +33,9 @@ public class MyLabSMP extends JavaPlugin {
         spawnerManager = new SpawnerManager(this);
         teamManager = new TeamManager(this);
         sidebarManager = new SidebarManager(this);
+        spawnProtectionManager = new SpawnProtectionManager(this);
+
+        getCommand("spawn").setExecutor(spawnProtectionManager);
 
         getServer().getScheduler().runTaskTimer(
                 this,
