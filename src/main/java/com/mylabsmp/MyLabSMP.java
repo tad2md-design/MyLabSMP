@@ -18,6 +18,7 @@ public class MyLabSMP extends JavaPlugin {
     private EconomyManager economy;
     private SellManager sellManager;
     private SpawnerManager spawnerManager;
+    private TeamManager teamManager;
 
     @Override
     public void onEnable() {
@@ -28,6 +29,7 @@ public class MyLabSMP extends JavaPlugin {
         economy = new EconomyManager(this);
         sellManager = new SellManager(this);
         spawnerManager = new SpawnerManager(this);
+        teamManager = new TeamManager(this);
 
         getServer().getScheduler().runTaskTimer(
                 this,
@@ -142,6 +144,10 @@ public class MyLabSMP extends JavaPlugin {
             return true;
         }
 
+        if (command.getName().equalsIgnoreCase("team")) {
+            return teamManager.handleCommand(player, args);
+        }
+
         if (command.getName().equalsIgnoreCase("bal")) {
             double balance = economy.getBalance(player.getUniqueId());
 
@@ -165,6 +171,10 @@ public class MyLabSMP extends JavaPlugin {
 
     public EconomyManager getEconomy() {
         return economy;
+    }
+
+    public TeamManager getTeamManager() {
+        return teamManager;
     }
 
     public static MyLabSMP getInstance() {
