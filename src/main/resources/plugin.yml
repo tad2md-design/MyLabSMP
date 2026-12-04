@@ -35,3 +35,5 @@ commands:
     description: Admin gift menu
   give:
     description: Gives a Money Spawner
+  spawn:
+    description: Teleports to the main spawn
