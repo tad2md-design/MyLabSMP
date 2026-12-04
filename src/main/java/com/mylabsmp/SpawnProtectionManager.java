@@ -7,20 +7,23 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.BlockBurnEvent;
 import org.bukkit.event.block.BlockIgniteEvent;
-import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.projectiles.ProjectileSource;
 
 public class SpawnProtectionManager implements Listener, CommandExecutor {
 
@@ -123,9 +126,9 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
 
     @EventHandler
     public void onBucketEmpty(PlayerBucketEmptyEvent event) {
-        if (isProtected(event.getBlock().getRelative(
-                event.getBlockFace()
-        ).getLocation())) {
+        Block target = event.getBlock().getRelative(event.getBlockFace());
+
+        if (isProtected(target.getLocation())) {
             event.setCancelled(true);
         }
     }
@@ -134,6 +137,40 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
     public void onBucketFill(PlayerBucketFillEvent event) {
         if (isProtected(event.getBlock().getLocation())) {
             event.setCancelled(true);
+        }
+    }
+
+    // NO PVP: players cannot attack each other inside spawn protection
+    @EventHandler
+    public void onPlayerDamage(EntityDamageByEntityEvent event) {
+
+        if (!(event.getEntity() instanceof Player victim)) {
+            return;
+        }
+
+        Player attacker = null;
+
+        if (event.getDamager() instanceof Player player) {
+            attacker = player;
+        } else if (event.getDamager() instanceof Projectile projectile) {
+            ProjectileSource shooter = projectile.getShooter();
+
+            if (shooter instanceof Player player) {
+                attacker = player;
+            }
+        }
+
+        if (attacker == null) {
+            return;
+        }
+
+        if (isProtected(victim.getLocation())
+                || isProtected(attacker.getLocation())) {
+
+            event.setCancelled(true);
+            attacker.sendMessage(
+                    ChatColor.RED + "PvP is disabled at spawn!"
+            );
         }
     }
 
@@ -167,7 +204,9 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         World world = Bukkit.getWorld(WORLD);
 
         if (world == null) {
-            player.sendMessage(ChatColor.RED + "Spawn world not found!");
+            player.sendMessage(
+                    ChatColor.RED + "Spawn world not found!"
+            );
             return true;
         }
 
@@ -175,7 +214,10 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
                 new Location(world, SPAWN_X, SPAWN_Y, SPAWN_Z)
         );
 
-        player.sendMessage(ChatColor.GREEN + "Teleported to spawn!");
+        player.sendMessage(
+                ChatColor.GREEN + "Teleported to spawn!"
+        );
+
         return true;
     }
 }
