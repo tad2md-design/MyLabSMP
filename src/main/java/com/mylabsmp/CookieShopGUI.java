@@ -57,14 +57,18 @@ public class CookieShopGUI implements Listener {
         ));
 
         inventory.setItem(10, shopItem(
-                Material.NETHERITE_PICKAXE, "three-by-three-pickaxe",
-                ChatColor.AQUA + "3x3 Pickaxe",
-                "Mines a 3x3 area."));
-        inventory.setItem(12, shopItem(
+                Material.NETHERITE_PICKAXE, "three-by-three-silk-touch",
+                ChatColor.AQUA + "3x3 Silk Touch Pickaxe",
+                "Mines a 3x3 area and keeps ores intact."));
+        inventory.setItem(11, shopItem(
+                Material.NETHERITE_PICKAXE, "three-by-three-flameos",
+                ChatColor.GOLD + "3x3 Flameos Pickaxe",
+                "Mines a 3x3 area and instantly smelts smeltable ores."));
+        inventory.setItem(13, shopItem(
                 Material.NETHERITE_CHESTPLATE, "netherite-armor-elytra",
                 ChatColor.DARK_PURPLE + "Netherite Armor + Elytra",
                 "A full Netherite armor set and Elytra."));
-        inventory.setItem(14, shopItem(
+        inventory.setItem(15, shopItem(
                 Material.NETHERITE_AXE, "tree-axe",
                 ChatColor.GREEN + "Tree Axe",
                 "Breaks a tree in one go."));
@@ -122,11 +126,15 @@ public class CookieShopGUI implements Listener {
 
     private void applyBestEnchantments(ItemMeta meta, String specialType, Material material) {
         switch (specialType) {
-            case "three_by_three_pickaxe" -> {
+            case "three_by_three_pickaxe", "three_by_three_silk_touch", "three_by_three_flameos" -> {
                 meta.addEnchant(org.bukkit.enchantments.Enchantment.EFFICIENCY, 5, true);
-                meta.addEnchant(org.bukkit.enchantments.Enchantment.FORTUNE, 3, true);
                 meta.addEnchant(org.bukkit.enchantments.Enchantment.UNBREAKING, 3, true);
                 meta.addEnchant(org.bukkit.enchantments.Enchantment.MENDING, 1, true);
+                if (specialType.equals("three_by_three_silk_touch")) {
+                    meta.addEnchant(org.bukkit.enchantments.Enchantment.SILK_TOUCH, 1, true);
+                } else {
+                    meta.addEnchant(org.bukkit.enchantments.Enchantment.FORTUNE, 3, true);
+                }
             }
             case "tree_axe" -> {
                 meta.addEnchant(org.bukkit.enchantments.Enchantment.EFFICIENCY, 5, true);
@@ -171,9 +179,10 @@ public class CookieShopGUI implements Listener {
         }
 
         String key = switch (event.getRawSlot()) {
-            case 10 -> "three-by-three-pickaxe";
-            case 12 -> "netherite-armor-elytra";
-            case 14 -> "tree-axe";
+            case 10 -> "three-by-three-silk-touch";
+            case 11 -> "three-by-three-flameos";
+            case 13 -> "netherite-armor-elytra";
+            case 15 -> "tree-axe";
             case 16 -> "sell-chest";
             case 22 -> "sell-stick";
             default -> null;
@@ -219,9 +228,12 @@ public class CookieShopGUI implements Listener {
     private List<ItemStack> createRewards(String key) {
         List<ItemStack> rewards = new ArrayList<>();
         switch (key) {
-            case "three-by-three-pickaxe" -> rewards.add(specialItem(
-                    Material.NETHERITE_PICKAXE, ChatColor.AQUA + "3x3 Pickaxe",
-                    "Mines a 3x3 area.", "three_by_three_pickaxe"));
+            case "three-by-three-silk-touch" -> rewards.add(specialItem(
+                    Material.NETHERITE_PICKAXE, ChatColor.AQUA + "3x3 Silk Touch Pickaxe",
+                    "Mines a 3x3 area and keeps ores intact.", "three_by_three_silk_touch"));
+            case "three-by-three-flameos" -> rewards.add(specialItem(
+                    Material.NETHERITE_PICKAXE, ChatColor.GOLD + "3x3 Flameos Pickaxe",
+                    "Mines a 3x3 area and instantly smelts smeltable ores.", "three_by_three_flameos"));
             case "netherite-armor-elytra" -> {
                 rewards.add(specialItem(Material.NETHERITE_HELMET,
                         ChatColor.DARK_PURPLE + "Cookie Netherite Helmet", "Cookie Shop armor.", "cookie_armor"));
