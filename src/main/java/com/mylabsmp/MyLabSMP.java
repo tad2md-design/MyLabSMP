@@ -25,6 +25,7 @@ public class MyLabSMP extends JavaPlugin {
     private AuctionHouse auctionHouse;
     private ShopGUI shopGUI;
     private RandomTeleportManager randomTeleportManager;
+    private CookieManager cookieManager;
 
     @Override
     public void onEnable() {
@@ -40,6 +41,7 @@ public class MyLabSMP extends JavaPlugin {
         teamManager = new TeamManager(this);
         sidebarManager = new SidebarManager(this);
         randomTeleportManager = new RandomTeleportManager(this);
+        cookieManager = new CookieManager(this);
         spawnProtectionManager = new SpawnProtectionManager(this);
         auctionHouse = new AuctionHouse(this);
         shopGUI = new ShopGUI(this);
@@ -72,7 +74,7 @@ public class MyLabSMP extends JavaPlugin {
             economy.saveBalances();
         }
 
-        if (spawnerManager != null) {
+        if (cookieManager != null) {\n            cookieManager.stop();\n        }\n\n        if (spawnerManager != null) {
             spawnerManager.stop();
             spawnerManager.saveSpawners();
         }
@@ -87,7 +89,7 @@ public class MyLabSMP extends JavaPlugin {
             String label,
             String[] args) {
 
-        if (command.getName().equalsIgnoreCase("give")) {
+        if (command.getName().equalsIgnoreCase("cookieblock")) {\n            return cookieManager.handleBlockCommand(sender, args);\n        }\n\n        if (command.getName().equalsIgnoreCase("give")) {
 
             if (!(sender instanceof Player admin)) {
                 sender.sendMessage("Only players can use this command.");
@@ -268,6 +270,10 @@ public class MyLabSMP extends JavaPlugin {
 
     public SpawnProtectionManager getSpawnProtectionManager() {
         return spawnProtectionManager;
+    }
+
+    public CookieManager getCookieManager() {
+        return cookieManager;
     }
 
     public static MyLabSMP getInstance() {
