@@ -90,6 +90,10 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         }
     }
 
+    public void clearAutomaticRtpPending(UUID playerId) {
+        automaticRtpPending.remove(playerId);
+    }
+
     private boolean isProtected(Location location) {
         if (location == null || location.getWorld() == null) {
             return false;
