@@ -95,7 +95,11 @@ public class MyLabSMP extends JavaPlugin {
             String label,
             String[] args) {
 
-        if (command.getName().equalsIgnoreCase("mylabnpc")) {\n            return npcManager.handleCommand(sender, args);\n        }\n\n        if (command.getName().equalsIgnoreCase("cookieblock")) {
+        if (command.getName().equalsIgnoreCase("mylabnpc")) {
+            return npcManager.handleCommand(sender, args);
+        }
+
+        if (command.getName().equalsIgnoreCase("cookieblock")) {
             return cookieManager.handleBlockCommand(sender, args);
         }
 
