@@ -100,6 +100,10 @@ public class CookieShopGUI implements Listener {
                 ChatColor.GREEN + "Emerald Generator", "One emerald ore each time your robot mines it."));
         inventory.setItem(33, shopItem(Material.NETHERITE_BLOCK, "debris-generator",
                 ChatColor.DARK_PURPLE + "Ancient Debris Generator", "One ancient debris each time your robot mines it."));
+        inventory.setItem(34, shopItem(Material.QUARTZ_BLOCK, "quartz-generator",
+                ChatColor.WHITE + "Nether Quartz Generator", "One Nether Quartz each time your robot mines it."));
+        inventory.setItem(35, shopItem(Material.GOLD_BLOCK, "nether-gold-generator",
+                ChatColor.GOLD + "Nether Gold Generator", "One Raw Gold each time your robot mines it."));
 
         player.openInventory(inventory);
     }
@@ -213,6 +217,8 @@ public class CookieShopGUI implements Listener {
             case 31 -> "diamond-generator";
             case 32 -> "emerald-generator";
             case 33 -> "debris-generator";
+            case 34 -> "quartz-generator";
+            case 35 -> "nether-gold-generator";
             default -> null;
         };
         if (key == null) {
@@ -293,6 +299,8 @@ public class CookieShopGUI implements Listener {
             case "diamond-generator" -> rewards.add(plugin.getOreSystemManager().createGeneratorItem("DIAMOND_ORE"));
             case "emerald-generator" -> rewards.add(plugin.getOreSystemManager().createGeneratorItem("EMERALD_ORE"));
             case "debris-generator" -> rewards.add(plugin.getOreSystemManager().createGeneratorItem("ANCIENT_DEBRIS"));
+            case "quartz-generator" -> rewards.add(plugin.getOreSystemManager().createGeneratorItem("NETHER_QUARTZ_ORE"));
+            case "nether-gold-generator" -> rewards.add(plugin.getOreSystemManager().createGeneratorItem("NETHER_GOLD_ORE"));
             default -> {
             }
         }
