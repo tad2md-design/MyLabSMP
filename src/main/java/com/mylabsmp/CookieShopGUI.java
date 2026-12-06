@@ -68,6 +68,10 @@ public class CookieShopGUI implements Listener {
                 Material.NETHERITE_CHESTPLATE, "netherite-armor-elytra",
                 ChatColor.DARK_PURPLE + "Netherite Armor + Elytra",
                 "A full Netherite armor set and Elytra."));
+        inventory.setItem(14, shopItem(
+                Material.FURNACE, "super-furnace",
+                ChatColor.GOLD + "Super Furnace",
+                "A furnace that smelts without using up fuel."));
         inventory.setItem(15, shopItem(
                 Material.NETHERITE_AXE, "tree-axe",
                 ChatColor.GREEN + "Tree Axe",
@@ -182,6 +186,7 @@ public class CookieShopGUI implements Listener {
             case 10 -> "three-by-three-silk-touch";
             case 11 -> "three-by-three-flameos";
             case 13 -> "netherite-armor-elytra";
+            case 14 -> "super-furnace";
             case 15 -> "tree-axe";
             case 16 -> "sell-chest";
             case 22 -> "sell-stick";
@@ -246,6 +251,9 @@ public class CookieShopGUI implements Listener {
                 rewards.add(specialItem(Material.ELYTRA,
                         ChatColor.LIGHT_PURPLE + "Cookie Elytra", "Cookie Shop Elytra.", "cookie_armor"));
             }
+            case "super-furnace" -> rewards.add(specialItem(
+                    Material.FURNACE, ChatColor.GOLD + "Super Furnace",
+                    "Place it to create a furnace with infinite fuel.", "super_furnace"));
             case "tree-axe" -> rewards.add(specialItem(
                     Material.NETHERITE_AXE, ChatColor.GREEN + "Tree Axe",
                     "Breaks a tree in one go.", "tree_axe"));
