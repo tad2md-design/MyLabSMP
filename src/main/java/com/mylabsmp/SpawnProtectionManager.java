@@ -5,20 +5,34 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
+import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.*;
-import org.bukkit.event.entity.*;
-import org.bukkit.event.player.*;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.BlockBurnEvent;
+import org.bukkit.event.block.BlockIgniteEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.EntitySpawnEvent;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
+import org.bukkit.event.player.PlayerBucketFillEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerVelocityEvent;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.projectiles.ProjectileSource;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -26,13 +40,14 @@ import java.util.UUID;
 public class SpawnProtectionManager implements Listener, CommandExecutor {
 
     private final MyLabSMP plugin;
+
     private final String WORLD = "world";
 
     private final double SPAWN_X = 21.2;
     private final double SPAWN_Y = 69;
     private final double SPAWN_Z = -55.5;
 
-    // Přesná oblast spawnu
+    // Hranice spawnu
     private final int MIN_X = 16;
     private final int MAX_X = 26;
     private final int MIN_Y = 68;
@@ -40,11 +55,8 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
     private final int MIN_Z = -63;
     private final int MAX_Z = -53;
 
-    // Hráči, kteří už spawn opustili
+    // Hráči, kteří už opustili spawn
     private final Set<UUID> leftSpawn = new HashSet<>();
-
-    // Povolené teleporty příkazem /spawn
-    private final Set<UUID> allowedTeleport = new HashSet<>();
 
     public SpawnProtectionManager(MyLabSMP plugin) {
         this.plugin = plugin;
@@ -63,6 +75,14 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         if (world != null) {
             world.setSpawnLocation(
                     new Location(world, SPAWN_X, SPAWN_Y, SPAWN_Z)
+            );
+
+            // Pravidelně kontrolujeme moby uvnitř spawnu
+            Bukkit.getScheduler().runTaskTimer(
+                    plugin,
+                    () -> removeMobsFromSpawn(world),
+                    10L,
+                    10L
             );
         } else {
             plugin.getLogger().warning("World 'world' was not found!");
@@ -90,22 +110,62 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
     private void saveLeftSpawn() {
         plugin.getConfig().set(
                 "spawn-left",
-                leftSpawn.stream().map(UUID::toString).toList()
+                new ArrayList<>(leftSpawn.stream()
+                        .map(UUID::toString)
+                        .toList())
         );
+
         plugin.saveConfig();
     }
 
-    // Hráč může spawn opustit, ale nemůže se vrátit pěšky
+    // Moby nesmí zůstat uvnitř spawnu
+    private void removeMobsFromSpawn(World world) {
+        for (Mob mob : world.getEntitiesByClass(Mob.class)) {
+
+            // Pojmenovaní obchodní vesničani zůstávají
+            if (mob instanceof Villager && mob.getCustomName() != null) {
+                continue;
+            }
+
+            Location location = mob.getLocation();
+
+            if (!isProtected(location)) {
+                continue;
+            }
+
+            // Přesuneme moba za nejbližší boční hranici
+            double left = location.getX() - MIN_X;
+            double right = MAX_X + 1 - location.getX();
+            double north = location.getZ() - MIN_Z;
+            double south = MAX_Z + 1 - location.getZ();
+
+            double nearest = Math.min(
+                    Math.min(left, right),
+                    Math.min(north, south)
+            );
+
+            Location outside = location.clone();
+
+            if (nearest == left) {
+                outside.setX(MIN_X - 1.5);
+            } else if (nearest == right) {
+                outside.setX(MAX_X + 1.5);
+            } else if (nearest == north) {
+                outside.setZ(MIN_Z - 1.5);
+            } else {
+                outside.setZ(MAX_Z + 1.5);
+            }
+
+            mob.teleport(outside);
+        }
+    }
+
+    // Jednosměrný vstup na spawn
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
         if (event.getTo() == null) return;
 
         Player player = event.getPlayer();
-
-        if (allowedTeleport.contains(player.getUniqueId())) {
-            allowedTeleport.remove(player.getUniqueId());
-            return;
-        }
 
         if (event.getFrom().getBlockX() == event.getTo().getBlockX()
                 && event.getFrom().getBlockY() == event.getTo().getBlockY()
@@ -117,50 +177,37 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         boolean toSpawn = isProtected(event.getTo());
 
         if (fromSpawn && !toSpawn) {
-            leftSpawn.add(player.getUniqueId());
-            saveLeftSpawn();
+            if (leftSpawn.add(player.getUniqueId())) {
+                saveLeftSpawn();
+            }
         }
 
         if (!fromSpawn && toSpawn
                 && leftSpawn.contains(player.getUniqueId())) {
             event.setCancelled(true);
+
             player.sendMessage(
-                    ChatColor.RED + "You must use /spawn to return!"
+                    ChatColor.RED + "Use /spawn to return!"
             );
         }
     }
 
-    // Zákaz vstupu mobů do spawnu, i shora
-    @EventHandler
-    public void onMobMove(EntityMoveEvent event) {
-        Entity entity = event.getEntity();
-
-        if (!(entity instanceof Mob)) return;
-
-        // Naši pojmenovaní obchodníci mohou zůstat na spawnu
-        if (entity.customName() != null
-                && entity instanceof org.bukkit.entity.Villager) {
-            return;
-        }
-
-        if (isProtected(event.getTo())) {
-            event.setCancelled(true);
-        }
-    }
-
-    // Mobové se na spawnu nemohou nově spawnovat
+    // Zákaz spawnování mobů uvnitř oblasti
     @EventHandler
     public void onMobSpawn(EntitySpawnEvent event) {
-        if (!(event.getEntity() instanceof Mob)) return;
+        if (event.getEntity() instanceof Mob
+                && isProtected(event.getLocation())) {
 
-        if (isProtected(event.getLocation())
-                && !(event.getEntity() instanceof org.bukkit.entity.Villager
-                && event.getEntity().customName() != null)) {
+            if (event.getEntity() instanceof Villager
+                    && event.getEntity().getCustomName() != null) {
+                return;
+            }
+
             event.setCancelled(true);
         }
     }
 
-    // Zákaz ničení a pokládání bloků
+    // Zákaz ničení bloků
     @EventHandler
     public void onBlockBreak(BlockBreakEvent event) {
         if (isProtected(event.getBlock().getLocation())) {
@@ -171,6 +218,7 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         }
     }
 
+    // Zákaz pokládání bloků
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent event) {
         if (isProtected(event.getBlock().getLocation())) {
@@ -187,6 +235,10 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         event.blockList().removeIf(
                 block -> isProtected(block.getLocation())
         );
+
+        if (isProtected(event.getLocation())) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler
@@ -214,7 +266,9 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
     // Ochrana proti kýblům
     @EventHandler
     public void onBucketEmpty(PlayerBucketEmptyEvent event) {
-        if (isProtected(event.getBlock().getRelative(event.getBlockFace()).getLocation())) {
+        Block target = event.getBlock().getRelative(event.getBlockFace());
+
+        if (isProtected(target.getLocation())) {
             event.setCancelled(true);
         }
     }
@@ -226,7 +280,7 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         }
     }
 
-    // Hráči nedostávají damage
+    // Hráči nedostávají žádné poškození
     @EventHandler
     public void onPlayerDamage(EntityDamageEvent event) {
         if (event.getEntity() instanceof Player player
@@ -235,7 +289,7 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         }
     }
 
-    // Žádný knockback na spawnu
+    // Žádný knockback
     @EventHandler
     public void onPlayerVelocity(PlayerVelocityEvent event) {
         if (isProtected(event.getPlayer().getLocation())) {
@@ -243,10 +297,12 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         }
     }
 
-    // Žádné PvP
+    // Zákaz PvP
     @EventHandler
     public void onPlayerDamageByEntity(EntityDamageByEntityEvent event) {
-        if (!(event.getEntity() instanceof Player victim)) return;
+        if (!(event.getEntity() instanceof Player victim)) {
+            return;
+        }
 
         Player attacker = null;
 
@@ -260,8 +316,8 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
             }
         }
 
-        if (attacker != null &&
-                (isProtected(victim.getLocation())
+        if (attacker != null
+                && (isProtected(victim.getLocation())
                 || isProtected(attacker.getLocation()))) {
             event.setCancelled(true);
         }
@@ -277,13 +333,14 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
                 event.setRespawnLocation(
                         new Location(world, SPAWN_X, SPAWN_Y, SPAWN_Z)
                 );
+
                 leftSpawn.remove(event.getPlayer().getUniqueId());
                 saveLeftSpawn();
             }
         }
     }
 
-    // /spawn
+    // Příkaz /spawn
     @Override
     public boolean onCommand(
             CommandSender sender,
@@ -299,11 +356,11 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         World world = Bukkit.getWorld(WORLD);
 
         if (world == null) {
-            player.sendMessage(ChatColor.RED + "Spawn world not found!");
+            player.sendMessage(
+                    ChatColor.RED + "Spawn world not found!"
+            );
             return true;
         }
-
-        allowedTeleport.add(player.getUniqueId());
 
         leftSpawn.remove(player.getUniqueId());
         saveLeftSpawn();
