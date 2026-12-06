@@ -30,7 +30,8 @@ public class MyLabSMP extends JavaPlugin {
     private CookieShopGUI cookieShopGUI;
     private CookieToolsManager cookieToolsManager;
     private HomeManager homeManager;
-    private AntiCheatManager antiCheatManager;\n    private OreSystemManager oreSystemManager;
+    private AntiCheatManager antiCheatManager;
+    private OreSystemManager oreSystemManager;
 
     @Override
     public void onEnable() {
@@ -54,7 +55,8 @@ public class MyLabSMP extends JavaPlugin {
         cookieShopGUI = new CookieShopGUI(this);
         cookieToolsManager = new CookieToolsManager(this);
         homeManager = new HomeManager(this);
-        antiCheatManager = new AntiCheatManager(this);\n        oreSystemManager = new OreSystemManager(this);
+        antiCheatManager = new AntiCheatManager(this);
+        oreSystemManager = new OreSystemManager(this);
 
         getServer().getPluginManager().registerEvents(sellGUI, this);
         getServer().getPluginManager().registerEvents(shopGUI, this);
@@ -331,7 +333,11 @@ public class MyLabSMP extends JavaPlugin {
         return auctionHouse;
     }
 
-    public OreSystemManager getOreSystemManager() {\n        return oreSystemManager;\n    }\n\n    public static MyLabSMP getInstance() {
+    public OreSystemManager getOreSystemManager() {
+        return oreSystemManager;
+    }
+
+    public static MyLabSMP getInstance() {
         return instance;
     }
 }
