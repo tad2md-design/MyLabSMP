@@ -318,9 +318,16 @@ public class CookieToolsManager implements Listener {
                 || !furnace.getPersistentDataContainer().has(superFurnaceKey, PersistentDataType.BYTE)) {
             return;
         }
-        event.setBurnTime(200);
+        event.setBurnTime(32767);
         event.setBurning(true);
-        event.setConsume(false);
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (furnace.getInventory().getSmelting() != null
+                    && !furnace.getInventory().getSmelting().getType().isAir()
+                    && (furnace.getInventory().getFuel() == null
+                    || furnace.getInventory().getFuel().getType().isAir())) {
+                furnace.getInventory().setFuel(new ItemStack(Material.COAL, 1));
+            }
+        });
     }
 
     @EventHandler
