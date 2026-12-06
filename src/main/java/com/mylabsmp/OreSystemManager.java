@@ -17,6 +17,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.block.Action;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -139,7 +140,7 @@ public class OreSystemManager implements Listener {
                 + ChatColor.AQUA + ore.toLowerCase().replace('_', ' '));
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onGeneratorBreak(BlockBreakEvent event) {
         String key = locationKey(event.getBlock().getLocation());
         if (!generators.containsKey(key)) return;
@@ -186,8 +187,6 @@ public class OreSystemManager implements Listener {
             stand.getEquipment().setBoots(dyedLeather(Material.LEATHER_BOOTS, Color.fromRGB(15, 65, 155)));
         });
         robots.put(player.getUniqueId(), robot.getUniqueId());
-        if (item.getAmount() > 1) item.setAmount(item.getAmount() - 1);
-        else player.getInventory().setItemInMainHand(null);
         player.sendMessage(ChatColor.AQUA + "Your Mini Ore Robot is ready!");
     }
 
@@ -254,12 +253,15 @@ public class OreSystemManager implements Listener {
 
     private void startRobotTask() {
         robotTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            for (Map.Entry<UUID, UUID> entry : robots.entrySet()) {
+            java.util.Iterator<Map.Entry<UUID, UUID>> iterator = robots.entrySet().iterator();
+            while (iterator.hasNext()) {
+                Map.Entry<UUID, UUID> entry = iterator.next();
                 Player owner = Bukkit.getPlayer(entry.getKey());
                 Entity entity = Bukkit.getEntity(entry.getValue());
                 if (owner == null || !owner.isOnline() || !(entity instanceof ArmorStand stand)
                         || !stand.isValid()) {
                     if (entity != null) entity.remove();
+                    iterator.remove();
                     continue;
                 }
                 Location target = owner.getLocation().clone().subtract(
@@ -271,6 +273,18 @@ public class OreSystemManager implements Listener {
                 }
             }
         }, 20L, 20L);
+    }
+
+    @EventHandler
+    public void onEndPortal(PlayerPortalEvent event) {
+        if (event.getTo() == null || event.getTo().getWorld() == null
+                || event.getTo().getWorld().getEnvironment() != World.Environment.THE_END) {
+            return;
+        }
+        if (!plugin.getConfig().getBoolean("end-unlocked", false)) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage(ChatColor.RED + "The End is currently locked. It will open later!");
+        }
     }
 
     private void loadGenerators() {
