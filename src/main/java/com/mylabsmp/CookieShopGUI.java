@@ -1,0 +1,226 @@
+package com.mylabsmp;
+
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+public class CookieShopGUI implements Listener {
+
+    private final MyLabSMP plugin;
+    private final NamespacedKey specialItemKey;
+
+    private static class CookieShopHolder implements InventoryHolder {
+        private Inventory inventory;
+
+        @Override
+        public Inventory getInventory() {
+            return inventory;
+        }
+    }
+
+    public CookieShopGUI(MyLabSMP plugin) {
+        this.plugin = plugin;
+        this.specialItemKey = new NamespacedKey(plugin, "cookie_special");
+    }
+
+    public void open(Player player) {
+        CookieShopHolder holder = new CookieShopHolder();
+        Inventory inventory = Bukkit.createInventory(
+                holder, 27, ChatColor.GOLD + "Cookie Shop");
+        holder.inventory = inventory;
+
+        ItemStack filler = named(Material.GRAY_STAINED_GLASS_PANE, " ");
+        for (int i = 0; i < inventory.getSize(); i++) {
+            inventory.setItem(i, filler);
+        }
+
+        inventory.setItem(4, named(
+                Material.COOKIE,
+                ChatColor.GOLD + "Your Cookies",
+                ChatColor.YELLOW + String.valueOf(
+                        plugin.getCookieManager().getCookies(player.getUniqueId()))
+        ));
+
+        inventory.setItem(10, shopItem(
+                Material.DIAMOND_PICKAXE, "three-by-three-pickaxe",
+                ChatColor.AQUA + "3x3 Pickaxe",
+                "Mines a 3x3 area."));
+        inventory.setItem(12, shopItem(
+                Material.NETHERITE_CHESTPLATE, "netherite-armor-elytra",
+                ChatColor.DARK_PURPLE + "Netherite Armor + Elytra",
+                "A full Netherite armor set and Elytra."));
+        inventory.setItem(14, shopItem(
+                Material.DIAMOND_AXE, "tree-axe",
+                ChatColor.GREEN + "Tree Axe",
+                "Breaks a tree in one go."));
+        inventory.setItem(16, shopItem(
+                Material.CHEST, "sell-chest",
+                ChatColor.GOLD + "Sell Chest",
+                "A special chest that sells stored items."));
+        inventory.setItem(22, shopItem(
+                Material.STICK, "sell-stick",
+                ChatColor.YELLOW + "Sell Stick",
+                "Use it to sell sellable items from your inventory."));
+
+        player.openInventory(inventory);
+    }
+
+    private ItemStack shopItem(
+            Material material, String priceKey, String name, String description) {
+        int price = plugin.getConfig().getInt(
+                "cookie-shop-prices." + priceKey, 0);
+        List<String> lore = new ArrayList<>();
+        lore.add(ChatColor.GRAY + description);
+        lore.add("");
+        if (price > 0) {
+            lore.add(ChatColor.YELLOW + "Price: " + ChatColor.GOLD + price + " Cookies");
+            lore.add(ChatColor.GRAY + "Click to purchase");
+        } else {
+            lore.add(ChatColor.RED + "Price not configured yet");
+        }
+        return named(material, name, lore.toArray(new String[0]));
+    }
+
+    private ItemStack named(Material material, String name, String... lore) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(name);
+            meta.setLore(List.of(lore));
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private ItemStack specialItem(Material material, String name, String description, String specialType) {
+        ItemStack item = named(material, name, ChatColor.GRAY + description);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.getPersistentDataContainer().set(
+                    specialItemKey, PersistentDataType.STRING, specialType);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    @EventHandler
+    public void onClick(InventoryClickEvent event) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof CookieShopHolder)) {
+            return;
+        }
+        event.setCancelled(true);
+
+        if (event.getClickedInventory() != event.getView().getTopInventory()
+                || !(event.getWhoClicked() instanceof Player player)) {
+            return;
+        }
+
+        String key = switch (event.getRawSlot()) {
+            case 10 -> "three-by-three-pickaxe";
+            case 12 -> "netherite-armor-elytra";
+            case 14 -> "tree-axe";
+            case 16 -> "sell-chest";
+            case 22 -> "sell-stick";
+            default -> null;
+        };
+        if (key == null) {
+            return;
+        }
+
+        int price = plugin.getConfig().getInt("cookie-shop-prices." + key, 0);
+        if (price <= 0) {
+            player.sendMessage(ChatColor.RED + "This Cookie Shop price has not been configured yet.");
+            return;
+        }
+
+        List<ItemStack> rewards = createRewards(key);
+        Inventory simulated = Bukkit.createInventory(null, 36);
+        ItemStack[] contents = player.getInventory().getStorageContents();
+        ItemStack[] cloned = new ItemStack[contents.length];
+        for (int i = 0; i < contents.length; i++) {
+            cloned[i] = contents[i] == null ? null : contents[i].clone();
+        }
+        simulated.setContents(cloned);
+        for (ItemStack reward : rewards) {
+            Map<Integer, ItemStack> leftovers = simulated.addItem(reward.clone());
+            if (!leftovers.isEmpty()) {
+                player.sendMessage(ChatColor.RED + "Your inventory is full!");
+                return;
+            }
+        }
+
+        if (!plugin.getCookieManager().removeCookies(player.getUniqueId(), price)) {
+            player.sendMessage(ChatColor.RED + "You don't have enough Cookies!");
+            return;
+        }
+
+        for (ItemStack reward : rewards) {
+            player.getInventory().addItem(reward);
+        }
+        player.sendMessage(ChatColor.GREEN + "Purchase successful!");
+        open(player);
+    }
+
+    private List<ItemStack> createRewards(String key) {
+        List<ItemStack> rewards = new ArrayList<>();
+        switch (key) {
+            case "three-by-three-pickaxe" -> rewards.add(specialItem(
+                    Material.DIAMOND_PICKAXE, ChatColor.AQUA + "3x3 Pickaxe",
+                    "Mines a 3x3 area.", "three_by_three_pickaxe"));
+            case "netherite-armor-elytra" -> {
+                rewards.add(specialItem(Material.NETHERITE_HELMET,
+                        ChatColor.DARK_PURPLE + "Cookie Netherite Helmet", "Cookie Shop armor.", "cookie_armor"));
+                rewards.add(specialItem(Material.NETHERITE_CHESTPLATE,
+                        ChatColor.DARK_PURPLE + "Cookie Netherite Chestplate", "Cookie Shop armor.", "cookie_armor"));
+                rewards.add(specialItem(Material.NETHERITE_LEGGINGS,
+                        ChatColor.DARK_PURPLE + "Cookie Netherite Leggings", "Cookie Shop armor.", "cookie_armor"));
+                rewards.add(specialItem(Material.NETHERITE_BOOTS,
+                        ChatColor.DARK_PURPLE + "Cookie Netherite Boots", "Cookie Shop armor.", "cookie_armor"));
+                rewards.add(specialItem(Material.ELYTRA,
+                        ChatColor.LIGHT_PURPLE + "Cookie Elytra", "Cookie Shop Elytra.", "cookie_armor"));
+            }
+            case "tree-axe" -> rewards.add(specialItem(
+                    Material.DIAMOND_AXE, ChatColor.GREEN + "Tree Axe",
+                    "Breaks a tree in one go.", "tree_axe"));
+            case "sell-chest" -> rewards.add(specialItem(
+                    Material.CHEST, ChatColor.GOLD + "Sell Chest",
+                    "A special chest that sells stored items.", "sell_chest"));
+            case "sell-stick" -> rewards.add(specialItem(
+                    Material.STICK, ChatColor.YELLOW + "Sell Stick",
+                    "Use it to sell sellable items from your inventory.", "sell_stick"));
+            default -> {
+            }
+        }
+        return rewards;
+    }
+
+    @EventHandler
+    public void onDrag(InventoryDragEvent event) {
+        if (event.getView().getTopInventory().getHolder() instanceof CookieShopHolder) {
+            event.setCancelled(true);
+        }
+    }
+
+    public boolean isSpecialItem(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return false;
+        }
+        return item.getItemMeta().getPersistentDataContainer().has(
+                specialItemKey, PersistentDataType.STRING);
+    }
+}
