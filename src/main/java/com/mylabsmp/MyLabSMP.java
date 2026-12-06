@@ -23,6 +23,7 @@ public class MyLabSMP extends JavaPlugin {
     private SidebarManager sidebarManager;
     private SpawnProtectionManager spawnProtectionManager;
     private AuctionHouse auctionHouse;
+    private ShopGUI shopGUI;
 
     @Override
     public void onEnable() {
@@ -39,8 +40,10 @@ public class MyLabSMP extends JavaPlugin {
         sidebarManager = new SidebarManager(this);
         spawnProtectionManager = new SpawnProtectionManager(this);
         auctionHouse = new AuctionHouse(this);
+        shopGUI = new ShopGUI(this);
 
         getServer().getPluginManager().registerEvents(sellGUI, this);
+        getServer().getPluginManager().registerEvents(shopGUI, this);
 
         getCommand("spawn").setExecutor(spawnProtectionManager);
 
@@ -227,6 +230,11 @@ public class MyLabSMP extends JavaPlugin {
 
         if (command.getName().equalsIgnoreCase("sell")) {
             sellGUI.open(player);
+            return true;
+        }
+
+        if (command.getName().equalsIgnoreCase("shop")) {
+            shopGUI.open(player);
             return true;
         }
 
