@@ -3,6 +3,9 @@ balances: {}
 
 money-spawners: {}
 
+# The End stays unavailable until an admin changes this setting.
+end-unlocked: false
+
 cookie-blocks: []
 
 cookies: {}
