@@ -58,6 +58,7 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
 
     // Hráči, kterým už byla zobrazena zpráva o bariéře
     private final Set<UUID> blockedMessageSent = new HashSet<>();
+    private final Set<UUID> automaticRtpPending = new HashSet<>();
 
     public SpawnProtectionManager(MyLabSMP plugin) {
         this.plugin = plugin;
@@ -178,6 +179,18 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         if (fromSpawn && !toSpawn) {
             if (leftSpawn.add(player.getUniqueId())) {
                 saveLeftSpawn();
+            }
+
+            // After leaving the protected spawn, move the player away from spawn
+            // so waiting players cannot attack them just outside the border.
+            if (automaticRtpPending.add(player.getUniqueId())) {
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (player.isOnline() && !isProtected(player.getLocation())) {
+                        plugin.getRandomTeleportManager().teleportRandom(player, true);
+                    } else {
+                        automaticRtpPending.remove(player.getUniqueId());
+                    }
+                });
             }
         }
 
@@ -366,6 +379,7 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
 
         leftSpawn.remove(player.getUniqueId());
         blockedMessageSent.remove(player.getUniqueId());
+        automaticRtpPending.remove(player.getUniqueId());
         saveLeftSpawn();
 
         player.teleport(
