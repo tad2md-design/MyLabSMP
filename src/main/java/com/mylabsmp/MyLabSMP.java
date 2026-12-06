@@ -238,6 +238,12 @@ public class MyLabSMP extends JavaPlugin {
             return true;
         }
 
+        if (command.getName().equalsIgnoreCase("cookieshop")) {
+            player.sendMessage(ChatColor.GOLD
+                    + "Cookie Shop is being prepared. Collecting Cookies is not enabled yet.");
+            return true;
+        }
+
         return false;
     }
 
