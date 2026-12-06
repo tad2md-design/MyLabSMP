@@ -6,3 +6,10 @@ money-spawners: {}
 cookie-blocks: []
 
 cookies: {}
+
+cookie-shop-prices:
+  three-by-three-pickaxe: 0
+  netherite-armor-elytra: 0
+  tree-axe: 0
+  sell-chest: 0
+  sell-stick: 0
