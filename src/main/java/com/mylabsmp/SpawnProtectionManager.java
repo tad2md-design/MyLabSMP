@@ -16,6 +16,7 @@ import org.bukkit.event.block.BlockBurnEvent;
 import org.bukkit.event.block.BlockIgniteEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
@@ -76,6 +77,7 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
                 && z >= MIN_Z && z <= MAX_Z;
     }
 
+    // BLOCK BREAK PROTECTION
     @EventHandler
     public void onBlockBreak(BlockBreakEvent event) {
         if (isProtected(event.getBlock().getLocation())) {
@@ -86,6 +88,7 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         }
     }
 
+    // BLOCK PLACE PROTECTION
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent event) {
         if (isProtected(event.getBlock().getLocation())) {
@@ -96,6 +99,7 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         }
     }
 
+    // EXPLOSION PROTECTION
     @EventHandler
     public void onEntityExplode(EntityExplodeEvent event) {
         event.blockList().removeIf(
@@ -110,6 +114,7 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         );
     }
 
+    // FIRE PROTECTION
     @EventHandler
     public void onBlockBurn(BlockBurnEvent event) {
         if (isProtected(event.getBlock().getLocation())) {
@@ -124,6 +129,7 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         }
     }
 
+    // BUCKET PROTECTION
     @EventHandler
     public void onBucketEmpty(PlayerBucketEmptyEvent event) {
         Block target = event.getBlock().getRelative(event.getBlockFace());
@@ -140,10 +146,21 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         }
     }
 
-    // NO PVP: players cannot attack each other inside spawn protection
+    // COMPLETE PLAYER DAMAGE PROTECTION
     @EventHandler
-    public void onPlayerDamage(EntityDamageByEntityEvent event) {
+    public void onPlayerDamage(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
 
+        if (isProtected(player.getLocation())) {
+            event.setCancelled(true);
+        }
+    }
+
+    // NO PVP AT SPAWN
+    @EventHandler
+    public void onPlayerDamageByEntity(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Player victim)) {
             return;
         }
@@ -160,20 +177,19 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
             }
         }
 
-        if (attacker == null) {
-            return;
-        }
-
-        if (isProtected(victim.getLocation())
-                || isProtected(attacker.getLocation())) {
+        if (attacker != null &&
+                (isProtected(victim.getLocation())
+                || isProtected(attacker.getLocation()))) {
 
             event.setCancelled(true);
+
             attacker.sendMessage(
                     ChatColor.RED + "PvP is disabled at spawn!"
             );
         }
     }
 
+    // RESPAWN AT SPAWN
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
@@ -189,6 +205,7 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         }
     }
 
+    // /spawn COMMAND
     @Override
     public boolean onCommand(
             CommandSender sender,
