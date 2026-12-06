@@ -225,10 +225,10 @@ public class CookieToolsManager implements Listener {
             return;
         }
 
-        if (!(event.getPlayer() instanceof Player player)
-                || !player.getUniqueId().toString().equals(owner)) {
+        if (event.getPlayer() instanceof Player player
+                && !player.getUniqueId().toString().equals(owner)) {
             event.setCancelled(true);
-            event.getPlayer().sendMessage(ChatColor.RED
+            player.sendMessage(ChatColor.RED
                     + "This Sell Chest belongs to another player.");
         }
     }
@@ -254,7 +254,8 @@ public class CookieToolsManager implements Listener {
         if (event.getHand() != EquipmentSlot.HAND) {
             return;
         }
-        if (!event.getAction().isRightClick()) {
+        if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_AIR
+                && event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK) {
             return;
         }
         if (!"sell_stick".equals(getSpecialType(event.getItem()))) {
