@@ -25,3 +25,5 @@ cookie-shop-prices:
   diamond-generator: 1000
   emerald-generator: 1500
   debris-generator: 2500
+  quartz-generator: 350
+  nether-gold-generator: 600
