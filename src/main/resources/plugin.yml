@@ -41,6 +41,8 @@ commands:
     description: Admin gift menu
   give:
     description: Gives a Money Spawner
+  performance:
+    description: Shows a server performance snapshot
 
 permissions:
   mylabsmp.admin:
