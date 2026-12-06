@@ -1,0 +1,268 @@
+package com.mylabsmp;
+
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.block.Block;
+import org.bukkit.block.Chest;
+import org.bukkit.block.TileState;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Queue;
+import java.util.Set;
+import java.util.UUID;
+
+public class CookieToolsManager implements Listener {
+
+    private static final int MAX_TREE_LOGS = 64;
+
+    private final MyLabSMP plugin;
+    private final NamespacedKey specialItemKey;
+    private final NamespacedKey sellChestOwnerKey;
+
+    public CookieToolsManager(MyLabSMP plugin) {
+        this.plugin = plugin;
+        this.specialItemKey = new NamespacedKey(plugin, "cookie_special");
+        this.sellChestOwnerKey = new NamespacedKey(plugin, "sell_chest_owner");
+        Bukkit.getPluginManager().registerEvents(this, plugin);
+    }
+
+    private String getSpecialType(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return null;
+        }
+        return item.getItemMeta().getPersistentDataContainer().get(
+                specialItemKey, PersistentDataType.STRING);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSpecialToolBreak(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        String type = getSpecialType(player.getInventory().getItemInMainHand());
+        if (type == null) {
+            return;
+        }
+
+        Block origin = event.getBlock();
+        if (type.equals("three_by_three_pickaxe")) {
+            Bukkit.getScheduler().runTask(plugin, () -> breakThreeByThree(player, origin));
+        } else if (type.equals("tree_axe") && isLog(origin.getType())) {
+            Bukkit.getScheduler().runTask(plugin, () -> fellTree(player, origin));
+        }
+    }
+
+    private void breakThreeByThree(Player player, Block origin) {
+        if (!player.isOnline()) {
+            return;
+        }
+        ItemStack tool = player.getInventory().getItemInMainHand();
+        if (!"three_by_three_pickaxe".equals(getSpecialType(tool))) {
+            return;
+        }
+
+        float pitch = player.getLocation().getPitch();
+        double dirX = player.getLocation().getDirection().getX();
+        double dirZ = player.getLocation().getDirection().getZ();
+
+        for (int a = -1; a <= 1; a++) {
+            for (int b = -1; b <= 1; b++) {
+                if (a == 0 && b == 0) {
+                    continue;
+                }
+
+                Block target;
+                if (pitch > 60 || pitch < -60) {
+                    target = origin.getRelative(a, 0, b);
+                } else if (Math.abs(dirX) > Math.abs(dirZ)) {
+                    target = origin.getRelative(0, a, b);
+                } else {
+                    target = origin.getRelative(a, b, 0);
+                }
+                breakExtraBlock(player, target, tool);
+            }
+        }
+    }
+
+    private void fellTree(Player player, Block origin) {
+        if (!player.isOnline()) {
+            return;
+        }
+        ItemStack tool = player.getInventory().getItemInMainHand();
+        if (!"tree_axe".equals(getSpecialType(tool))) {
+            return;
+        }
+
+        Queue<Block> queue = new ArrayDeque<>();
+        Set<String> visited = new HashSet<>();
+        List<Block> logs = new ArrayList<>();
+        for (int x = -1; x <= 1; x++) {
+            for (int y = -1; y <= 1; y++) {
+                for (int z = -1; z <= 1; z++) {
+                    if (x != 0 || y != 0 || z != 0) {
+                        Block neighbor = origin.getRelative(x, y, z);
+                        if (isLog(neighbor.getType())) {
+                            queue.add(neighbor);
+                        }
+                    }
+                }
+            }
+        }
+
+        while (!queue.isEmpty() && logs.size() < MAX_TREE_LOGS) {
+            Block block = queue.remove();
+            String key = block.getX() + ":" + block.getY() + ":" + block.getZ();
+            if (!visited.add(key) || !isLog(block.getType())) {
+                continue;
+            }
+            logs.add(block);
+
+            for (int x = -1; x <= 1; x++) {
+                for (int y = -1; y <= 1; y++) {
+                    for (int z = -1; z <= 1; z++) {
+                        if (x == 0 && y == 0 && z == 0) {
+                            continue;
+                        }
+                        Block next = block.getRelative(x, y, z);
+                        if (isLog(next.getType())) {
+                            queue.add(next);
+                        }
+                    }
+                }
+            }
+        }
+
+        boolean hasLeaves = false;
+        for (Block log : logs) {
+            for (int x = -3; x <= 3 && !hasLeaves; x++) {
+                for (int y = -3; y <= 3 && !hasLeaves; y++) {
+                    for (int z = -3; z <= 3; z++) {
+                        if (log.getRelative(x, y, z).getType().name().endsWith("_LEAVES")) {
+                            hasLeaves = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (hasLeaves) {
+                break;
+            }
+        }
+
+        if (!hasLeaves) {
+            return;
+        }
+
+        for (Block log : logs) {
+            breakExtraBlock(player, log, tool);
+        }
+    }
+
+    private boolean isLog(Material material) {
+        String name = material.name();
+        return name.endsWith("_LOG") || name.endsWith("_WOOD");
+    }
+
+    private void breakExtraBlock(Player player, Block block, ItemStack tool) {
+        if (block.getType().isAir() || !block.getType().isBlock()
+                || block.getState() instanceof TileState
+                || block.getType() == Material.BEDROCK) {
+            return;
+        }
+
+        org.bukkit.event.block.BlockBreakEvent extraEvent =
+                new org.bukkit.event.block.BlockBreakEvent(block, player);
+        Bukkit.getPluginManager().callEvent(extraEvent);
+        if (extraEvent.isCancelled()) {
+            return;
+        }
+
+        block.breakNaturally(tool);
+    }
+
+    @EventHandler
+    public void onSellChestPlace(BlockPlaceEvent event) {
+        if (!"sell_chest".equals(getSpecialType(event.getItemInHand()))) {
+            return;
+        }
+
+        if (!(event.getBlockPlaced().getState() instanceof Chest chest)) {
+            return;
+        }
+
+        chest.getPersistentDataContainer().set(
+                sellChestOwnerKey, PersistentDataType.STRING,
+                event.getPlayer().getUniqueId().toString());
+        chest.update();
+        event.getPlayer().sendMessage(ChatColor.GOLD
+                + "Sell Chest placed. Only you can use it.");
+    }
+
+    @EventHandler
+    public void onSellChestOpen(InventoryOpenEvent event) {
+        if (!(event.getInventory().getHolder() instanceof Chest chest)) {
+            return;
+        }
+
+        String owner = chest.getPersistentDataContainer().get(
+                sellChestOwnerKey, PersistentDataType.STRING);
+        if (owner == null) {
+            return;
+        }
+
+        if (!(event.getPlayer() instanceof Player player)
+                || !player.getUniqueId().toString().equals(owner)) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage(ChatColor.RED
+                    + "This Sell Chest belongs to another player.");
+        }
+    }
+
+    @EventHandler
+    public void onSellChestClose(InventoryCloseEvent event) {
+        if (!(event.getInventory().getHolder() instanceof Chest chest)) {
+            return;
+        }
+
+        String owner = chest.getPersistentDataContainer().get(
+                sellChestOwnerKey, PersistentDataType.STRING);
+        if (owner == null || !(event.getPlayer() instanceof Player player)
+                || !player.getUniqueId().toString().equals(owner)) {
+            return;
+        }
+
+        plugin.getSellManager().sellContents(player, event.getInventory());
+    }
+
+    @EventHandler
+    public void onSellStickUse(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        if (!event.getAction().isRightClick()) {
+            return;
+        }
+        if (!"sell_stick".equals(getSpecialType(event.getItem()))) {
+            return;
+        }
+
+        event.setCancelled(true);
+        plugin.getSellManager().sellContents(
+                event.getPlayer(), event.getPlayer().getInventory());
+    }
+}
