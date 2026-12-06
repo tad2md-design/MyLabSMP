@@ -6,6 +6,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
+import org.bukkit.block.Furnace;
 import org.bukkit.block.TileState;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Item;
@@ -15,6 +16,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.FurnaceBurnEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -37,11 +40,15 @@ public class CookieToolsManager implements Listener {
     private final MyLabSMP plugin;
     private final NamespacedKey specialItemKey;
     private final NamespacedKey sellChestOwnerKey;
+    private final NamespacedKey superFurnaceKey;
+    private final NamespacedKey superFurnaceOwnerKey;
 
     public CookieToolsManager(MyLabSMP plugin) {
         this.plugin = plugin;
         this.specialItemKey = new NamespacedKey(plugin, "cookie_special");
         this.sellChestOwnerKey = new NamespacedKey(plugin, "sell_chest_owner");
+        this.superFurnaceKey = new NamespacedKey(plugin, "super_furnace");
+        this.superFurnaceOwnerKey = new NamespacedKey(plugin, "super_furnace_owner");
         Bukkit.getPluginManager().registerEvents(this, plugin);
     }
 
@@ -245,6 +252,75 @@ public class CookieToolsManager implements Listener {
                 itemEntity.setItemStack(cooked);
             }
         }
+    }
+
+    @EventHandler
+    public void onSuperFurnacePlace(BlockPlaceEvent event) {
+        if (!"super_furnace".equals(getSpecialType(event.getItemInHand()))) {
+            return;
+        }
+        if (!(event.getBlockPlaced().getState() instanceof Furnace furnace)) {
+            return;
+        }
+        furnace.getPersistentDataContainer().set(superFurnaceKey, PersistentDataType.BYTE, (byte) 1);
+        furnace.getPersistentDataContainer().set(superFurnaceOwnerKey, PersistentDataType.STRING,
+                event.getPlayer().getUniqueId().toString());
+        furnace.update();
+        event.getPlayer().sendMessage(ChatColor.GOLD + "Super Furnace placed! It has unlimited fuel.");
+    }
+
+    @EventHandler
+    public void onSuperFurnaceBreak(BlockBreakEvent event) {
+        if (!(event.getBlock().getState() instanceof Furnace furnace)
+                || !furnace.getPersistentDataContainer().has(superFurnaceKey, PersistentDataType.BYTE)) {
+            return;
+        }
+        String owner = furnace.getPersistentDataContainer().get(superFurnaceOwnerKey, PersistentDataType.STRING);
+        if (owner != null && !owner.equals(event.getPlayer().getUniqueId().toString())
+                && !event.getPlayer().hasPermission("mylabsmp.admin")) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage(ChatColor.RED + "This Super Furnace belongs to another player.");
+            return;
+        }
+        event.setCancelled(true);
+        event.getBlock().setType(Material.AIR, false);
+        ItemStack item = new ItemStack(Material.FURNACE);
+        org.bukkit.inventory.meta.ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(ChatColor.GOLD + "Super Furnace");
+            meta.setLore(List.of(ChatColor.GRAY + "Unlimited fuel."));
+            meta.getPersistentDataContainer().set(specialItemKey, PersistentDataType.STRING, "super_furnace");
+            item.setItemMeta(meta);
+        }
+        event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(), item);
+    }
+
+    @EventHandler
+    public void onSuperFurnaceClick(InventoryClickEvent event) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof Furnace furnace)
+                || !furnace.getPersistentDataContainer().has(superFurnaceKey, PersistentDataType.BYTE)) {
+            return;
+        }
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!furnace.getBlock().getType().isAir()
+                    && furnace.getInventory().getSmelting() != null
+                    && !furnace.getInventory().getSmelting().getType().isAir()
+                    && (furnace.getInventory().getFuel() == null
+                    || furnace.getInventory().getFuel().getType().isAir())) {
+                furnace.getInventory().setFuel(new ItemStack(Material.COAL, 1));
+            }
+        });
+    }
+
+    @EventHandler
+    public void onSuperFurnaceBurn(FurnaceBurnEvent event) {
+        if (!(event.getBlock().getState() instanceof Furnace furnace)
+                || !furnace.getPersistentDataContainer().has(superFurnaceKey, PersistentDataType.BYTE)) {
+            return;
+        }
+        event.setBurnTime(200);
+        event.setBurning(true);
+        event.setConsume(false);
     }
 
     @EventHandler
