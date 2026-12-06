@@ -22,6 +22,7 @@ public class MyLabSMP extends JavaPlugin {
     private TeamManager teamManager;
     private SidebarManager sidebarManager;
     private SpawnProtectionManager spawnProtectionManager;
+    private AuctionHouse auctionHouse;
 
     @Override
     public void onEnable() {
@@ -37,6 +38,7 @@ public class MyLabSMP extends JavaPlugin {
         teamManager = new TeamManager(this);
         sidebarManager = new SidebarManager(this);
         spawnProtectionManager = new SpawnProtectionManager(this);
+        auctionHouse = new AuctionHouse(this);
 
         getServer().getPluginManager().registerEvents(sellGUI, this);
 
@@ -162,6 +164,47 @@ public class MyLabSMP extends JavaPlugin {
 
         if (!(sender instanceof Player player)) {
             sender.sendMessage("Only players can use this command.");
+            return true;
+        }
+
+        if (command.getName().equalsIgnoreCase("ah")) {
+
+            if (args.length == 0) {
+                auctionHouse.open(player);
+                return true;
+            }
+
+            if (args[0].equalsIgnoreCase("sell")) {
+
+                if (args.length != 2) {
+                    player.sendMessage(ChatColor.YELLOW
+                            + "Usage: /ah sell <price>");
+                    return true;
+                }
+
+                double price;
+
+                try {
+                    price = Double.parseDouble(
+                            args[1].replace(",", ".")
+                    );
+                } catch (NumberFormatException exception) {
+                    player.sendMessage(ChatColor.RED
+                            + "Invalid price!");
+                    return true;
+                }
+
+                auctionHouse.listItem(player, price);
+                return true;
+            }
+
+            player.sendMessage(ChatColor.GOLD
+                    + "Auction House Commands:");
+            player.sendMessage(ChatColor.YELLOW
+                    + "/ah - Open Auction House");
+            player.sendMessage(ChatColor.YELLOW
+                    + "/ah sell <price> - Sell item in your hand");
+
             return true;
         }
 
