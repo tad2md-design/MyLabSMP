@@ -15,3 +15,10 @@ cookie-shop-prices:
   sell-chest: 900
   sell-stick: 700
   super-furnace: 900
+  mini-ore-robot: 800
+  coal-generator: 100
+  iron-generator: 250
+  gold-generator: 500
+  diamond-generator: 1000
+  emerald-generator: 1500
+  debris-generator: 2500
