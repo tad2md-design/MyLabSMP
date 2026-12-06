@@ -60,6 +60,8 @@ public class CookieManager {
             }
             timeOnCookieBlock.put(id, ticks);
         }
+
+        timeOnCookieBlock.keySet().removeIf(id -> Bukkit.getPlayer(id) == null);
     }
 
     private boolean isStandingOnCookieBlock(Location playerLocation) {
