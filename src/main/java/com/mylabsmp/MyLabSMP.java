@@ -26,6 +26,7 @@ public class MyLabSMP extends JavaPlugin {
     private ShopGUI shopGUI;
     private RandomTeleportManager randomTeleportManager;
     private CookieManager cookieManager;
+    private NPCManager npcManager;
 
     @Override
     public void onEnable() {
@@ -45,6 +46,7 @@ public class MyLabSMP extends JavaPlugin {
         spawnProtectionManager = new SpawnProtectionManager(this);
         auctionHouse = new AuctionHouse(this);
         shopGUI = new ShopGUI(this);
+        npcManager = new NPCManager(this);
 
         getServer().getPluginManager().registerEvents(sellGUI, this);
         getServer().getPluginManager().registerEvents(shopGUI, this);
@@ -93,7 +95,7 @@ public class MyLabSMP extends JavaPlugin {
             String label,
             String[] args) {
 
-        if (command.getName().equalsIgnoreCase("cookieblock")) {
+        if (command.getName().equalsIgnoreCase("mylabnpc")) {\n            return npcManager.handleCommand(sender, args);\n        }\n\n        if (command.getName().equalsIgnoreCase("cookieblock")) {
             return cookieManager.handleBlockCommand(sender, args);
         }
 
@@ -282,6 +284,18 @@ public class MyLabSMP extends JavaPlugin {
 
     public CookieManager getCookieManager() {
         return cookieManager;
+    }
+
+    public ShopGUI getShopGUI() {
+        return shopGUI;
+    }
+
+    public SellGUI getSellGUI() {
+        return sellGUI;
+    }
+
+    public AuctionHouse getAuctionHouse() {
+        return auctionHouse;
     }
 
     public static MyLabSMP getInstance() {
