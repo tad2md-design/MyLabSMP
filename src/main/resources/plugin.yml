@@ -12,7 +12,7 @@ commands:
   shop:
     description: Opens the shop
   cookieshop:
-    description: Opens the Cookie Shop (under development)
+    description: Opens the Cookie Shop
   sell:
     description: Sells items
   orders:
@@ -37,5 +37,3 @@ commands:
     description: Admin gift menu
   give:
     description: Gives a Money Spawner
-  spawn:
-    description: Teleports to the main spawn
