@@ -30,6 +30,7 @@ public class MyLabSMP extends JavaPlugin {
     private CookieShopGUI cookieShopGUI;
     private CookieToolsManager cookieToolsManager;
     private HomeManager homeManager;
+    private AntiCheatManager antiCheatManager;
 
     @Override
     public void onEnable() {
@@ -53,6 +54,7 @@ public class MyLabSMP extends JavaPlugin {
         cookieShopGUI = new CookieShopGUI(this);
         cookieToolsManager = new CookieToolsManager(this);
         homeManager = new HomeManager(this);
+        antiCheatManager = new AntiCheatManager(this);
 
         getServer().getPluginManager().registerEvents(sellGUI, this);
         getServer().getPluginManager().registerEvents(shopGUI, this);
