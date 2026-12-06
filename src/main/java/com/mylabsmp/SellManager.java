@@ -4,6 +4,7 @@ package com.mylabsmp;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataType;
@@ -22,7 +23,9 @@ public class SellManager {
         double total = 0;
         int sold = 0;
 
-        for (int i = 0; i < Math.min(45, inventory.getSize()); i++) {
+        int limit = inventory instanceof PlayerInventory
+                ? 36 : Math.min(45, inventory.getSize());
+        for (int i = 0; i < limit; i++) {
             ItemStack item = inventory.getItem(i);
 
             if (item == null || item.getType().isAir()) {
