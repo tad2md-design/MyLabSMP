@@ -11,6 +11,8 @@ commands:
     description: Shows your balance
   shop:
     description: Opens the shop
+  cookieshop:
+    description: Opens the Cookie Shop (under development)
   sell:
     description: Sells items
   orders:
