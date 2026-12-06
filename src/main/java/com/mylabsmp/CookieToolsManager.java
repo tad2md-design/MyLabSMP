@@ -8,6 +8,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
 import org.bukkit.block.TileState;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Item;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -17,6 +18,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.FurnaceRecipe;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -60,19 +62,25 @@ public class CookieToolsManager implements Listener {
         }
 
         Block origin = event.getBlock();
-        if (type.equals("three_by_three_pickaxe")) {
-            Bukkit.getScheduler().runTask(plugin, () -> breakThreeByThree(player, origin));
+        if (isThreeByThreePickaxe(type)) {
+            Bukkit.getScheduler().runTask(plugin, () -> breakThreeByThree(player, origin, type));
         } else if (type.equals("tree_axe") && isLog(origin.getType())) {
             Bukkit.getScheduler().runTask(plugin, () -> fellTree(player, origin));
         }
     }
 
-    private void breakThreeByThree(Player player, Block origin) {
+    private boolean isThreeByThreePickaxe(String type) {
+        return "three_by_three_pickaxe".equals(type)
+                || "three_by_three_silk_touch".equals(type)
+                || "three_by_three_flameos".equals(type);
+    }
+
+    private void breakThreeByThree(Player player, Block origin, String type) {
         if (!player.isOnline()) {
             return;
         }
         ItemStack tool = player.getInventory().getItemInMainHand();
-        if (!"three_by_three_pickaxe".equals(getSpecialType(tool))) {
+        if (!type.equals(getSpecialType(tool))) {
             return;
         }
 
@@ -94,7 +102,7 @@ public class CookieToolsManager implements Listener {
                 } else {
                     target = origin.getRelative(a, b, 0);
                 }
-                breakExtraBlock(player, target, tool);
+                breakExtraBlock(player, target, tool, type);
             }
         }
     }
@@ -169,7 +177,7 @@ public class CookieToolsManager implements Listener {
         }
 
         for (Block log : logs) {
-            breakExtraBlock(player, log, tool);
+            breakExtraBlock(player, log, tool, "tree_axe");
         }
     }
 
@@ -178,7 +186,7 @@ public class CookieToolsManager implements Listener {
         return name.endsWith("_LOG") || name.endsWith("_WOOD");
     }
 
-    private void breakExtraBlock(Player player, Block block, ItemStack tool) {
+    private void breakExtraBlock(Player player, Block block, ItemStack tool, String specialType) {
         if (block.getType().isAir() || !block.getType().isBlock()
                 || block.getState() instanceof TileState
                 || block.getType() == Material.BEDROCK) {
@@ -192,7 +200,51 @@ public class CookieToolsManager implements Listener {
             return;
         }
 
-        block.breakNaturally(tool);
+        if ("three_by_three_flameos".equals(specialType)) {
+            List<ItemStack> drops = new ArrayList<>();
+            for (ItemStack drop : block.getDrops(tool)) {
+                drops.add(smeltIfPossible(drop));
+            }
+            block.setType(Material.AIR, false);
+            for (ItemStack drop : drops) {
+                if (drop != null && drop.getType() != Material.AIR) {
+                    block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), drop);
+                }
+            }
+        } else {
+            block.breakNaturally(tool);
+        }
+    }
+
+    private ItemStack smeltIfPossible(ItemStack input) {
+        if (input == null || input.getType().isAir()) {
+            return input;
+        }
+
+        for (org.bukkit.inventory.Recipe recipe : Bukkit.getRecipesFor(new ItemStack(input.getType()))) {
+            if (recipe instanceof FurnaceRecipe furnaceRecipe
+                    && furnaceRecipe.getInput().getType() == input.getType()) {
+                ItemStack result = furnaceRecipe.getResult().clone();
+                result.setAmount(result.getAmount() * input.getAmount());
+                return result;
+            }
+        }
+        return input.clone();
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onFlameosMainBlockDrops(org.bukkit.event.block.BlockDropItemEvent event) {
+        ItemStack tool = event.getPlayer().getInventory().getItemInMainHand();
+        if (!"three_by_three_flameos".equals(getSpecialType(tool))) {
+            return;
+        }
+
+        for (Item itemEntity : event.getItems()) {
+            ItemStack cooked = smeltIfPossible(itemEntity.getItemStack());
+            if (cooked != null && !cooked.isSimilar(itemEntity.getItemStack())) {
+                itemEntity.setItemStack(cooked);
+            }
+        }
     }
 
     @EventHandler
