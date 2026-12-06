@@ -57,7 +57,7 @@ public class CookieShopGUI implements Listener {
         ));
 
         inventory.setItem(10, shopItem(
-                Material.DIAMOND_PICKAXE, "three-by-three-pickaxe",
+                Material.NETHERITE_PICKAXE, "three-by-three-pickaxe",
                 ChatColor.AQUA + "3x3 Pickaxe",
                 "Mines a 3x3 area."));
         inventory.setItem(12, shopItem(
@@ -65,7 +65,7 @@ public class CookieShopGUI implements Listener {
                 ChatColor.DARK_PURPLE + "Netherite Armor + Elytra",
                 "A full Netherite armor set and Elytra."));
         inventory.setItem(14, shopItem(
-                Material.DIAMOND_AXE, "tree-axe",
+                Material.NETHERITE_AXE, "tree-axe",
                 ChatColor.GREEN + "Tree Axe",
                 "Breaks a tree in one go."));
         inventory.setItem(16, shopItem(
@@ -220,7 +220,7 @@ public class CookieShopGUI implements Listener {
         List<ItemStack> rewards = new ArrayList<>();
         switch (key) {
             case "three-by-three-pickaxe" -> rewards.add(specialItem(
-                    Material.DIAMOND_PICKAXE, ChatColor.AQUA + "3x3 Pickaxe",
+                    Material.NETHERITE_PICKAXE, ChatColor.AQUA + "3x3 Pickaxe",
                     "Mines a 3x3 area.", "three_by_three_pickaxe"));
             case "netherite-armor-elytra" -> {
                 rewards.add(specialItem(Material.NETHERITE_HELMET,
@@ -235,7 +235,7 @@ public class CookieShopGUI implements Listener {
                         ChatColor.LIGHT_PURPLE + "Cookie Elytra", "Cookie Shop Elytra.", "cookie_armor"));
             }
             case "tree-axe" -> rewards.add(specialItem(
-                    Material.DIAMOND_AXE, ChatColor.GREEN + "Tree Axe",
+                    Material.NETHERITE_AXE, ChatColor.GREEN + "Tree Axe",
                     "Breaks a tree in one go.", "tree_axe"));
             case "sell-chest" -> rewards.add(specialItem(
                     Material.CHEST, ChatColor.GOLD + "Sell Chest",
