@@ -13,6 +13,8 @@ commands:
     description: Opens the shop
   cookieshop:
     description: Opens the Cookie Shop
+  cookieblock:
+    description: Marks blocks where players earn Cookies
   sell:
     description: Sells items
   orders:
