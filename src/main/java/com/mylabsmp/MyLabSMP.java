@@ -27,6 +27,7 @@ public class MyLabSMP extends JavaPlugin {
     private RandomTeleportManager randomTeleportManager;
     private CookieManager cookieManager;
     private NPCManager npcManager;
+    private CookieShopGUI cookieShopGUI;
 
     @Override
     public void onEnable() {
@@ -47,9 +48,11 @@ public class MyLabSMP extends JavaPlugin {
         auctionHouse = new AuctionHouse(this);
         shopGUI = new ShopGUI(this);
         npcManager = new NPCManager(this);
+        cookieShopGUI = new CookieShopGUI(this);
 
         getServer().getPluginManager().registerEvents(sellGUI, this);
         getServer().getPluginManager().registerEvents(shopGUI, this);
+        getServer().getPluginManager().registerEvents(cookieShopGUI, this);
 
         getCommand("spawn").setExecutor(spawnProtectionManager);
         getCommand("rtp").setExecutor(randomTeleportManager);
@@ -258,8 +261,7 @@ public class MyLabSMP extends JavaPlugin {
         }
 
         if (command.getName().equalsIgnoreCase("cookieshop")) {
-            player.sendMessage(ChatColor.GOLD
-                    + "Cookie Shop is being prepared. Collecting Cookies is not enabled yet.");
+            cookieShopGUI.open(player);
             return true;
         }
 
