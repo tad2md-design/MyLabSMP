@@ -143,7 +143,13 @@ public class OreSystemManager implements Listener {
     public void onGeneratorBreak(BlockBreakEvent event) {
         String key = locationKey(event.getBlock().getLocation());
         if (!generators.containsKey(key)) return;
-        generators.remove(key);
+        String ore = generators.remove(key);
+        event.setDropItems(false);
+        ItemStack generatorItem = createGeneratorItem(ore);
+        if (generatorItem != null) {
+            event.getBlock().getWorld().dropItemNaturally(
+                    event.getBlock().getLocation(), generatorItem);
+        }
         plugin.getConfig().set("ore-generators." + key, null);
         plugin.saveConfig();
     }
@@ -220,7 +226,15 @@ public class OreSystemManager implements Listener {
             return;
         }
 
-        Material drop = getOreMaterial(ore);
+        Material drop = switch (ore) {
+            case "COAL_ORE", "DEEPSLATE_COAL_ORE" -> Material.COAL;
+            case "IRON_ORE", "DEEPSLATE_IRON_ORE" -> Material.RAW_IRON;
+            case "GOLD_ORE", "DEEPSLATE_GOLD_ORE", "NETHER_GOLD_ORE" -> Material.RAW_GOLD;
+            case "DIAMOND_ORE", "DEEPSLATE_DIAMOND_ORE" -> Material.DIAMOND;
+            case "EMERALD_ORE", "DEEPSLATE_EMERALD_ORE" -> Material.EMERALD;
+            case "ANCIENT_DEBRIS" -> Material.ANCIENT_DEBRIS;
+            default -> getOreMaterial(ore);
+        };
         if (drop == null) return;
         ItemStack mined = new ItemStack(drop);
         Map<Integer, ItemStack> leftovers = player.getInventory().addItem(mined);
