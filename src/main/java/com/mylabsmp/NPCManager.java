@@ -78,6 +78,7 @@ public class NPCManager implements Listener {
         player.sendMessage(ChatColor.GREEN + "Created "
                 + ChatColor.YELLOW + displayName
                 + ChatColor.GREEN + " villager.");
+        return true;
     }
 
     @EventHandler
