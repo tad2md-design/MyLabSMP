@@ -1,9 +1,9 @@
 
 package com.mylabsmp;
 
-import org.bukkit.Material;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 public class SellManager {
@@ -14,18 +14,18 @@ public class SellManager {
         this.plugin = plugin;
     }
 
-    public void sellAll(Player player) {
+    public void sellContents(Player player, Inventory inventory) {
         double total = 0;
         int sold = 0;
 
-        for (int i = 0; i < player.getInventory().getStorageContents().length; i++) {
-            ItemStack item = player.getInventory().getItem(i);
+        for (int i = 0; i < 45; i++) {
+            ItemStack item = inventory.getItem(i);
 
             if (item == null || item.getType().isAir()) {
                 continue;
             }
 
-            double price = getPrice(item.getType());
+            double price = SellPrices.getPrice(item.getType());
 
             if (price <= 0) {
                 continue;
@@ -34,7 +34,7 @@ public class SellManager {
             total += price * item.getAmount();
             sold += item.getAmount();
 
-            player.getInventory().setItem(i, null);
+            inventory.setItem(i, null);
         }
 
         if (total <= 0) {
@@ -44,32 +44,9 @@ public class SellManager {
 
         plugin.getEconomy().addMoney(player.getUniqueId(), total);
 
-        player.sendMessage(ChatColor.GREEN + "Sold " + sold
-                + " items for " + String.format("%.2f", total) + " $!");
-    }
-
-    private double getPrice(Material material) {
-        switch (material) {
-            case DIAMOND:
-                return 1000;
-            case EMERALD:
-                return 500;
-            case IRON_INGOT:
-                return 100;
-            case GOLD_INGOT:
-                return 150;
-            case COAL:
-                return 500;
-            case COPPER_INGOT:
-                return 100;
-            case RAW_IRON:
-                return 80;
-            case RAW_GOLD:
-                return 120;
-            case RAW_COPPER:
-                return 30;
-            default:
-                return 0;
-        }
+        player.sendMessage(
+                ChatColor.GREEN + "Sold " + sold
+                + " items for " + String.format("%.2f", total) + " $!"
+        );
     }
 }
