@@ -17,6 +17,7 @@ public class MyLabSMP extends JavaPlugin {
 
     private EconomyManager economy;
     private SellManager sellManager;
+    private SellGUI sellGUI;
     private SpawnerManager spawnerManager;
     private TeamManager teamManager;
     private SidebarManager sidebarManager;
@@ -30,10 +31,14 @@ public class MyLabSMP extends JavaPlugin {
 
         economy = new EconomyManager(this);
         sellManager = new SellManager(this);
+        sellGUI = new SellGUI(this);
+
         spawnerManager = new SpawnerManager(this);
         teamManager = new TeamManager(this);
         sidebarManager = new SidebarManager(this);
         spawnProtectionManager = new SpawnProtectionManager(this);
+
+        getServer().getPluginManager().registerEvents(sellGUI, this);
 
         getCommand("spawn").setExecutor(spawnProtectionManager);
 
@@ -82,7 +87,8 @@ public class MyLabSMP extends JavaPlugin {
             }
 
             if (!admin.getName().equalsIgnoreCase("Tad7js")) {
-                admin.sendMessage(ChatColor.RED + "You are not allowed to use this command!");
+                admin.sendMessage(ChatColor.RED
+                        + "You are not allowed to use this command!");
                 return true;
             }
 
@@ -109,7 +115,8 @@ public class MyLabSMP extends JavaPlugin {
             }
 
             if (amount < 1 || amount > 64) {
-                admin.sendMessage(ChatColor.RED + "Amount must be between 1 and 64!");
+                admin.sendMessage(ChatColor.RED
+                        + "Amount must be between 1 and 64!");
                 return true;
             }
 
@@ -128,14 +135,16 @@ public class MyLabSMP extends JavaPlugin {
             }
 
             if (mob == null) {
-                admin.sendMessage(ChatColor.RED + "Unknown Money Spawner mob!");
+                admin.sendMessage(ChatColor.RED
+                        + "Unknown Money Spawner mob!");
                 return true;
             }
 
             ItemStack item = spawnerManager.createSpawnerItem(mob, amount);
 
             if (item == null) {
-                admin.sendMessage(ChatColor.RED + "Could not create spawner!");
+                admin.sendMessage(ChatColor.RED
+                        + "Could not create spawner!");
                 return true;
             }
 
@@ -174,7 +183,7 @@ public class MyLabSMP extends JavaPlugin {
         }
 
         if (command.getName().equalsIgnoreCase("sell")) {
-            sellManager.sellAll(player);
+            sellGUI.open(player);
             return true;
         }
 
@@ -183,6 +192,10 @@ public class MyLabSMP extends JavaPlugin {
 
     public EconomyManager getEconomy() {
         return economy;
+    }
+
+    public SellManager getSellManager() {
+        return sellManager;
     }
 
     public TeamManager getTeamManager() {
