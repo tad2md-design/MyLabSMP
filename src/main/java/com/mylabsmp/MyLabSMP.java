@@ -24,6 +24,7 @@ public class MyLabSMP extends JavaPlugin {
     private SpawnProtectionManager spawnProtectionManager;
     private AuctionHouse auctionHouse;
     private ShopGUI shopGUI;
+    private RandomTeleportManager randomTeleportManager;
 
     @Override
     public void onEnable() {
@@ -38,6 +39,7 @@ public class MyLabSMP extends JavaPlugin {
         spawnerManager = new SpawnerManager(this);
         teamManager = new TeamManager(this);
         sidebarManager = new SidebarManager(this);
+        randomTeleportManager = new RandomTeleportManager(this);
         spawnProtectionManager = new SpawnProtectionManager(this);
         auctionHouse = new AuctionHouse(this);
         shopGUI = new ShopGUI(this);
@@ -46,6 +48,7 @@ public class MyLabSMP extends JavaPlugin {
         getServer().getPluginManager().registerEvents(shopGUI, this);
 
         getCommand("spawn").setExecutor(spawnProtectionManager);
+        getCommand("rtp").setExecutor(randomTeleportManager);
 
         getServer().getScheduler().runTaskTimer(
                 this,
@@ -257,6 +260,10 @@ public class MyLabSMP extends JavaPlugin {
 
     public TeamManager getTeamManager() {
         return teamManager;
+    }
+
+    public RandomTeleportManager getRandomTeleportManager() {
+        return randomTeleportManager;
     }
 
     public static MyLabSMP getInstance() {
