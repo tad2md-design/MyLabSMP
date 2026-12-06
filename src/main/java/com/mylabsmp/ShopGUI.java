@@ -23,7 +23,6 @@ public class ShopGUI implements Listener {
     private static final int TOTEM_PRICE = 1_000;
     private static final int ENDER_PEARL_PRICE = 500;
     private static final int SHULKER_BOX_PRICE = 10_000;
-    private static final int STEAK_PRICE = 100;
     private static final int FULL_GEAR_BOX_PRICE = 1_000_000;
 
     private final MyLabSMP plugin;
@@ -80,12 +79,6 @@ public class ShopGUI implements Listener {
                 SHULKER_BOX_PRICE,
                 List.of(ChatColor.GRAY + "A portable storage box.")
         ));
-        inventory.setItem(16, createShopItem(
-                Material.COOKED_BEEF,
-                ChatColor.RED + "Steak",
-                STEAK_PRICE,
-                List.of(ChatColor.GRAY + "A tasty food item.")
-        ));
         inventory.setItem(22, createFullGearDisplayItem());
 
         player.openInventory(inventory);
@@ -139,7 +132,7 @@ public class ShopGUI implements Listener {
             meta.setDisplayName(ChatColor.DARK_PURPLE + "Full Netherite Gear Box");
             meta.setLore(List.of(
                     ChatColor.GRAY + "A shulker box containing:",
-                    ChatColor.DARK_GRAY + "• Full Netherite armor",
+                    ChatColor.DARK_GRAY + "• Full Netherite armor + Elytra",
                     ChatColor.DARK_GRAY + "• Netherite tools and sword",
                     ChatColor.DARK_GRAY + "• Ender Pearls and Totems",
                     "",
@@ -168,6 +161,7 @@ public class ShopGUI implements Listener {
                     new ItemStack(Material.NETHERITE_CHESTPLATE),
                     new ItemStack(Material.NETHERITE_LEGGINGS),
                     new ItemStack(Material.NETHERITE_BOOTS),
+                    new ItemStack(Material.ELYTRA),
                     new ItemStack(Material.NETHERITE_SWORD),
                     new ItemStack(Material.NETHERITE_PICKAXE),
                     new ItemStack(Material.NETHERITE_AXE),
@@ -212,8 +206,6 @@ public class ShopGUI implements Listener {
                     ENDER_PEARL_PRICE, "Ender Pearl");
             case 14 -> purchase(player, new ItemStack(Material.SHULKER_BOX),
                     SHULKER_BOX_PRICE, "Shulker Box");
-            case 16 -> purchase(player, new ItemStack(Material.COOKED_BEEF),
-                    STEAK_PRICE, "Steak");
             case 22 -> purchase(player, createFullGearBox(),
                     FULL_GEAR_BOX_PRICE, "Full Netherite Gear Box");
             default -> {
