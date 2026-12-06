@@ -8,8 +8,8 @@ cookie-blocks: []
 cookies: {}
 
 cookie-shop-prices:
-  three-by-three-pickaxe: 0
-  netherite-armor-elytra: 0
-  tree-axe: 0
-  sell-chest: 0
-  sell-stick: 0
+  three-by-three-pickaxe: 1000
+  netherite-armor-elytra: 2000
+  tree-axe: 1000
+  sell-chest: 900
+  sell-stick: 700
