@@ -296,6 +296,20 @@ public class CookieToolsManager implements Listener {
     }
 
     @EventHandler
+    public void onSuperFurnaceOpen(InventoryOpenEvent event) {
+        if (!(event.getInventory().getHolder() instanceof Furnace furnace)
+                || !furnace.getPersistentDataContainer().has(superFurnaceKey, PersistentDataType.BYTE)) {
+            return;
+        }
+        String owner = furnace.getPersistentDataContainer().get(superFurnaceOwnerKey, PersistentDataType.STRING);
+        if (owner != null && !owner.equals(event.getPlayer().getUniqueId().toString())
+                && !event.getPlayer().hasPermission("mylabsmp.admin")) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage(ChatColor.RED + "This Super Furnace belongs to another player.");
+        }
+    }
+
+    @EventHandler
     public void onSuperFurnaceClick(InventoryClickEvent event) {
         if (!(event.getView().getTopInventory().getHolder() instanceof Furnace furnace)
                 || !furnace.getPersistentDataContainer().has(superFurnaceKey, PersistentDataType.BYTE)) {
