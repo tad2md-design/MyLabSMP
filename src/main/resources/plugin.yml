@@ -41,3 +41,11 @@ commands:
     description: Admin gift menu
   give:
     description: Gives a Money Spawner
+
+permissions:
+  mylabsmp.admin:
+    description: Allows access to MyLabSMP admin features and protected blocks
+    default: op
+  mylabsmp.anticheat.bypass:
+    description: Bypasses movement checks
+    default: op
