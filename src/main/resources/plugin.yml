@@ -15,6 +15,8 @@ commands:
     description: Opens the Cookie Shop
   cookieblock:
     description: Marks blocks where players earn Cookies
+  mylabnpc:
+    description: Creates shop villagers
   sell:
     description: Sells items
   orders:
