@@ -28,6 +28,7 @@ public class MyLabSMP extends JavaPlugin {
     private CookieManager cookieManager;
     private NPCManager npcManager;
     private CookieShopGUI cookieShopGUI;
+    private CookieToolsManager cookieToolsManager;
 
     @Override
     public void onEnable() {
@@ -49,6 +50,7 @@ public class MyLabSMP extends JavaPlugin {
         shopGUI = new ShopGUI(this);
         npcManager = new NPCManager(this);
         cookieShopGUI = new CookieShopGUI(this);
+        cookieToolsManager = new CookieToolsManager(this);
 
         getServer().getPluginManager().registerEvents(sellGUI, this);
         getServer().getPluginManager().registerEvents(shopGUI, this);
