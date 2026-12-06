@@ -41,7 +41,7 @@ public class CookieShopGUI implements Listener {
     public void open(Player player) {
         CookieShopHolder holder = new CookieShopHolder();
         Inventory inventory = Bukkit.createInventory(
-                holder, 27, ChatColor.GOLD + "Cookie Shop");
+                holder, 54, ChatColor.GOLD + "Cookie Shop");
         holder.inventory = inventory;
 
         ItemStack filler = named(Material.GRAY_STAINED_GLASS_PANE, " ");
@@ -84,6 +84,22 @@ public class CookieShopGUI implements Listener {
                 Material.STICK, "sell-stick",
                 ChatColor.YELLOW + "Sell Stick",
                 "Use it to sell sellable items from your inventory."));
+        inventory.setItem(25, shopItem(
+                Material.BLUE_DYE, "mini-ore-robot",
+                ChatColor.AQUA + "Mini Ore Robot",
+                "A small blue robot that follows you and mines generators."));
+        inventory.setItem(28, shopItem(Material.COAL_BLOCK, "coal-generator",
+                ChatColor.GRAY + "Coal Generator", "One coal each time your robot mines it."));
+        inventory.setItem(29, shopItem(Material.IRON_BLOCK, "iron-generator",
+                ChatColor.WHITE + "Iron Generator", "One iron ore each time your robot mines it."));
+        inventory.setItem(30, shopItem(Material.GOLD_BLOCK, "gold-generator",
+                ChatColor.GOLD + "Gold Generator", "One gold ore each time your robot mines it."));
+        inventory.setItem(31, shopItem(Material.DIAMOND_BLOCK, "diamond-generator",
+                ChatColor.AQUA + "Diamond Generator", "One diamond ore each time your robot mines it."));
+        inventory.setItem(32, shopItem(Material.EMERALD_BLOCK, "emerald-generator",
+                ChatColor.GREEN + "Emerald Generator", "One emerald ore each time your robot mines it."));
+        inventory.setItem(33, shopItem(Material.NETHERITE_BLOCK, "debris-generator",
+                ChatColor.DARK_PURPLE + "Ancient Debris Generator", "One ancient debris each time your robot mines it."));
 
         player.openInventory(inventory);
     }
@@ -190,6 +206,13 @@ public class CookieShopGUI implements Listener {
             case 15 -> "tree-axe";
             case 16 -> "sell-chest";
             case 22 -> "sell-stick";
+            case 25 -> "mini-ore-robot";
+            case 28 -> "coal-generator";
+            case 29 -> "iron-generator";
+            case 30 -> "gold-generator";
+            case 31 -> "diamond-generator";
+            case 32 -> "emerald-generator";
+            case 33 -> "debris-generator";
             default -> null;
         };
         if (key == null) {
@@ -263,6 +286,13 @@ public class CookieShopGUI implements Listener {
             case "sell-stick" -> rewards.add(specialItem(
                     Material.STICK, ChatColor.YELLOW + "Sell Stick",
                     "Use it to sell sellable items from your inventory.", "sell_stick"));
+            case "mini-ore-robot" -> rewards.add(plugin.getOreSystemManager().createRobotItem());
+            case "coal-generator" -> rewards.add(plugin.getOreSystemManager().createGeneratorItem("COAL_ORE"));
+            case "iron-generator" -> rewards.add(plugin.getOreSystemManager().createGeneratorItem("IRON_ORE"));
+            case "gold-generator" -> rewards.add(plugin.getOreSystemManager().createGeneratorItem("GOLD_ORE"));
+            case "diamond-generator" -> rewards.add(plugin.getOreSystemManager().createGeneratorItem("DIAMOND_ORE"));
+            case "emerald-generator" -> rewards.add(plugin.getOreSystemManager().createGeneratorItem("EMERALD_ORE"));
+            case "debris-generator" -> rewards.add(plugin.getOreSystemManager().createGeneratorItem("ANCIENT_DEBRIS"));
             default -> {
             }
         }
