@@ -74,7 +74,11 @@ public class MyLabSMP extends JavaPlugin {
             economy.saveBalances();
         }
 
-        if (cookieManager != null) {\n            cookieManager.stop();\n        }\n\n        if (spawnerManager != null) {
+        if (cookieManager != null) {
+            cookieManager.stop();
+        }
+
+        if (spawnerManager != null) {
             spawnerManager.stop();
             spawnerManager.saveSpawners();
         }
@@ -89,7 +93,11 @@ public class MyLabSMP extends JavaPlugin {
             String label,
             String[] args) {
 
-        if (command.getName().equalsIgnoreCase("cookieblock")) {\n            return cookieManager.handleBlockCommand(sender, args);\n        }\n\n        if (command.getName().equalsIgnoreCase("give")) {
+        if (command.getName().equalsIgnoreCase("cookieblock")) {
+            return cookieManager.handleBlockCommand(sender, args);
+        }
+
+        if (command.getName().equalsIgnoreCase("give")) {
 
             if (!(sender instanceof Player admin)) {
                 sender.sendMessage("Only players can use this command.");
