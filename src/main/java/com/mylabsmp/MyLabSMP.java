@@ -298,6 +298,10 @@ public class MyLabSMP extends JavaPlugin {
         return shopGUI;
     }
 
+    public CookieShopGUI getCookieShopGUI() {
+        return cookieShopGUI;
+    }
+
     public SellGUI getSellGUI() {
         return sellGUI;
     }
