@@ -266,6 +266,10 @@ public class MyLabSMP extends JavaPlugin {
         return randomTeleportManager;
     }
 
+    public SpawnProtectionManager getSpawnProtectionManager() {
+        return spawnProtectionManager;
+    }
+
     public static MyLabSMP getInstance() {
         return instance;
     }
