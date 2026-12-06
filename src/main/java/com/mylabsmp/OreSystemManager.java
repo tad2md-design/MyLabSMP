@@ -47,6 +47,7 @@ public class OreSystemManager implements Listener {
     private final Map<UUID, UUID> robots = new HashMap<>();
     private final Map<UUID, Long> robotCooldowns = new HashMap<>();
     private final Map<String, Long> pendingRestore = new HashMap<>();
+    private boolean pendingRestoreDirty;
     private BukkitTask restoreTask;
     private BukkitTask robotTask;
 
@@ -232,6 +233,7 @@ public class OreSystemManager implements Listener {
             case "IRON_ORE", "DEEPSLATE_IRON_ORE" -> Material.RAW_IRON;
             case "GOLD_ORE", "DEEPSLATE_GOLD_ORE", "NETHER_GOLD_ORE" -> Material.RAW_GOLD;
             case "DIAMOND_ORE", "DEEPSLATE_DIAMOND_ORE" -> Material.DIAMOND;
+            case "NETHER_QUARTZ_ORE" -> Material.QUARTZ;
             case "EMERALD_ORE", "DEEPSLATE_EMERALD_ORE" -> Material.EMERALD;
             case "ANCIENT_DEBRIS" -> Material.ANCIENT_DEBRIS;
             default -> getOreMaterial(ore);
@@ -321,8 +323,8 @@ public class OreSystemManager implements Listener {
         long due = System.currentTimeMillis() + 5L * 60L * 1000L;
         plugin.getConfig().set("ore-regeneration." + key + ".data", blockData);
         plugin.getConfig().set("ore-regeneration." + key + ".due", due);
-        plugin.saveConfig();
         pendingRestore.put(key, due);
+        pendingRestoreDirty = true;
     }
 
     private boolean isRegeneratingOre(Material material) {
@@ -370,7 +372,11 @@ public class OreSystemManager implements Listener {
                     pendingRestore.remove(key);
                     plugin.getConfig().set("ore-regeneration." + key, null);
                 }
+                pendingRestoreDirty = true;
+            }
+            if (pendingRestoreDirty) {
                 plugin.saveConfig();
+                pendingRestoreDirty = false;
             }
         }, 20L, 100L);
     }
