@@ -5,23 +5,32 @@ import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
 
 public class SellManager {
 
     private final MyLabSMP plugin;
+    private final NamespacedKey specialItemKey;
 
     public SellManager(MyLabSMP plugin) {
         this.plugin = plugin;
+        this.specialItemKey = new NamespacedKey(plugin, "cookie_special");
     }
 
     public void sellContents(Player player, Inventory inventory) {
         double total = 0;
         int sold = 0;
 
-        for (int i = 0; i < 45; i++) {
+        for (int i = 0; i < Math.min(45, inventory.getSize()); i++) {
             ItemStack item = inventory.getItem(i);
 
             if (item == null || item.getType().isAir()) {
+                continue;
+            }
+
+            if (item.hasItemMeta() && item.getItemMeta().getPersistentDataContainer()
+                    .has(specialItemKey, PersistentDataType.STRING)) {
                 continue;
             }
 
