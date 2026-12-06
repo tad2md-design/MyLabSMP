@@ -88,6 +88,8 @@ public class OreSystemManager implements Listener {
             case "DIAMOND_ORE" -> Material.DIAMOND_BLOCK;
             case "EMERALD_ORE" -> Material.EMERALD_BLOCK;
             case "ANCIENT_DEBRIS" -> Material.NETHERITE_BLOCK;
+            case "NETHER_QUARTZ_ORE" -> Material.QUARTZ_BLOCK;
+            case "NETHER_GOLD_ORE" -> Material.GOLD_BLOCK;
             default -> Material.LAPIS_BLOCK;
         };
         ItemStack item = new ItemStack(display);
