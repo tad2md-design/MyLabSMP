@@ -96,6 +96,10 @@ public class MyLabSMP extends JavaPlugin {
             spawnerManager.saveSpawners();
         }
 
+        if (oreSystemManager != null) {
+            oreSystemManager.stop();
+        }
+
         getLogger().info("MyLabSMP has been disabled.");
     }
 
@@ -105,6 +109,29 @@ public class MyLabSMP extends JavaPlugin {
             Command command,
             String label,
             String[] args) {
+
+        if (command.getName().equalsIgnoreCase("performance")) {
+            int chunks = 0;
+            int entities = 0;
+            for (org.bukkit.World world : Bukkit.getWorlds()) {
+                chunks += world.getLoadedChunks().length;
+                entities += world.getEntities().size();
+            }
+            sender.sendMessage(ChatColor.GOLD + "MyLabSMP performance snapshot");
+            sender.sendMessage(ChatColor.YELLOW + "Online players: " + Bukkit.getOnlinePlayers().size());
+            sender.sendMessage(ChatColor.YELLOW + "Loaded chunks: " + chunks);
+            sender.sendMessage(ChatColor.YELLOW + "Loaded entities: " + entities);
+            try {
+                double[] tps = (double[]) Bukkit.getServer().getClass().getMethod("getTPS")
+                        .invoke(Bukkit.getServer());
+                sender.sendMessage(ChatColor.YELLOW + "Server TPS: "
+                        + String.format("%.2f", Math.min(20.0, tps[0])) + " (1m)");
+            } catch (ReflectiveOperationException | ClassCastException ignored) {
+                sender.sendMessage(ChatColor.GRAY + "TPS reading is unavailable on this server API.");
+            }
+            sender.sendMessage(ChatColor.GRAY + "This reports server load; client FPS depends on each player's device.");
+            return true;
+        }
 
         if (command.getName().equalsIgnoreCase("mylabnpc")) {
             return npcManager.handleCommand(sender, args);
