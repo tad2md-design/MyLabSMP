@@ -8,8 +8,10 @@ cookie-blocks: []
 cookies: {}
 
 cookie-shop-prices:
-  three-by-three-pickaxe: 1000
+  three-by-three-silk-touch: 1000
+  three-by-three-flameos: 1000
   netherite-armor-elytra: 2000
   tree-axe: 1000
   sell-chest: 900
   sell-stick: 700
+  super-furnace: 900
