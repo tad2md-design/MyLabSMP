@@ -17,7 +17,6 @@ import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.List;
-import java.util.Map;
 
 public class ShopGUI implements Listener {
 
@@ -164,7 +163,7 @@ public class ShopGUI implements Listener {
 
         BlockState state = blockMeta.getBlockState();
         if (state instanceof ShulkerBox shulkerBox) {
-            shulkerBox.getInventory().setContents(new ItemStack[] {
+            shulkerBox.getInventory().addItem(
                     new ItemStack(Material.NETHERITE_HELMET),
                     new ItemStack(Material.NETHERITE_CHESTPLATE),
                     new ItemStack(Material.NETHERITE_LEGGINGS),
@@ -177,7 +176,7 @@ public class ShopGUI implements Listener {
                     new ItemStack(Material.ENDER_PEARL, 16),
                     new ItemStack(Material.TOTEM_OF_UNDYING),
                     new ItemStack(Material.TOTEM_OF_UNDYING)
-            });
+            );
             blockMeta.setBlockState(shulkerBox);
         }
 
