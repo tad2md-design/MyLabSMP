@@ -113,9 +113,49 @@ public class CookieShopGUI implements Listener {
         if (meta != null) {
             meta.getPersistentDataContainer().set(
                     specialItemKey, PersistentDataType.STRING, specialType);
+            applyBestEnchantments(meta, specialType, material);
             item.setItemMeta(meta);
         }
         return item;
+    }
+
+
+    private void applyBestEnchantments(ItemMeta meta, String specialType, Material material) {
+        switch (specialType) {
+            case "three_by_three_pickaxe" -> {
+                meta.addEnchant(org.bukkit.enchantments.Enchantment.EFFICIENCY, 5, true);
+                meta.addEnchant(org.bukkit.enchantments.Enchantment.FORTUNE, 3, true);
+                meta.addEnchant(org.bukkit.enchantments.Enchantment.UNBREAKING, 3, true);
+                meta.addEnchant(org.bukkit.enchantments.Enchantment.MENDING, 1, true);
+            }
+            case "tree_axe" -> {
+                meta.addEnchant(org.bukkit.enchantments.Enchantment.EFFICIENCY, 5, true);
+                meta.addEnchant(org.bukkit.enchantments.Enchantment.FORTUNE, 3, true);
+                meta.addEnchant(org.bukkit.enchantments.Enchantment.UNBREAKING, 3, true);
+                meta.addEnchant(org.bukkit.enchantments.Enchantment.MENDING, 1, true);
+            }
+            case "cookie_armor" -> {
+                if (material == Material.ELYTRA) {
+                    meta.addEnchant(org.bukkit.enchantments.Enchantment.UNBREAKING, 3, true);
+                    meta.addEnchant(org.bukkit.enchantments.Enchantment.MENDING, 1, true);
+                } else {
+                    meta.addEnchant(org.bukkit.enchantments.Enchantment.PROTECTION, 4, true);
+                    meta.addEnchant(org.bukkit.enchantments.Enchantment.THORNS, 3, true);
+                    meta.addEnchant(org.bukkit.enchantments.Enchantment.UNBREAKING, 3, true);
+                    meta.addEnchant(org.bukkit.enchantments.Enchantment.MENDING, 1, true);
+                    if (material == Material.NETHERITE_HELMET) {
+                        meta.addEnchant(org.bukkit.enchantments.Enchantment.RESPIRATION, 3, true);
+                        meta.addEnchant(org.bukkit.enchantments.Enchantment.AQUA_AFFINITY, 1, true);
+                    } else if (material == Material.NETHERITE_LEGGINGS) {
+                        meta.addEnchant(org.bukkit.enchantments.Enchantment.SWIFT_SNEAK, 3, true);
+                    } else if (material == Material.NETHERITE_BOOTS) {
+                        meta.addEnchant(org.bukkit.enchantments.Enchantment.FEATHER_FALLING, 4, true);
+                        meta.addEnchant(org.bukkit.enchantments.Enchantment.DEPTH_STRIDER, 3, true);
+                        meta.addEnchant(org.bukkit.enchantments.Enchantment.SOUL_SPEED, 3, true);
+                    }
+                }
+            }
+        }
     }
 
     @EventHandler
