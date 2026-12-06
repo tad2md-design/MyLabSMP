@@ -13,6 +13,8 @@ The Cookie Shop includes these one-time purchases:
 | Diamond Generator | 1,000 Cookies |
 | Emerald Generator | 1,500 Cookies |
 | Ancient Debris Generator | 2,500 Cookies |
+| Nether Quartz Generator | 350 Cookies |
+| Nether Gold Generator | 600 Cookies |
 
 The Mini Ore Robot item is reusable. Right-click while holding it to summon or replace your small blue armor-stand robot. The robot follows its owner. Keep it within 10 blocks of a generator.
 
