@@ -33,7 +33,7 @@ public class NPCManager implements Listener {
         }
         if (args.length != 1) {
             player.sendMessage(ChatColor.YELLOW
-                    + "Usage: /mylabnpc <shop|sell|ah>");
+                    + "Usage: /mylabnpc <shop|sell|ah|cookieshop>");
             return true;
         }
 
@@ -54,9 +54,13 @@ public class NPCManager implements Listener {
                 profession = Villager.Profession.TOOLSMITH;
                 displayName = ChatColor.LIGHT_PURPLE + "Auction House";
             }
+            case "cookieshop" -> {
+                profession = Villager.Profession.CLERIC;
+                displayName = ChatColor.GOLD + "Cookie Shop";
+            }
             default -> {
                 player.sendMessage(ChatColor.RED
-                        + "Unknown NPC. Use shop, sell or ah.");
+                        + "Unknown NPC. Use shop, sell, ah or cookieshop.");
                 return true;
             }
         }
@@ -100,6 +104,7 @@ public class NPCManager implements Listener {
             case "shop" -> plugin.getShopGUI().open(player);
             case "sell" -> plugin.getSellGUI().open(player);
             case "ah" -> plugin.getAuctionHouse().open(player);
+            case "cookieshop" -> plugin.getCookieShopGUI().open(player);
             default -> player.sendMessage(ChatColor.RED + "This NPC is not configured.");
         }
     }
