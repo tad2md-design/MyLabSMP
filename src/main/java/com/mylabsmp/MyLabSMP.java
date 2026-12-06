@@ -29,6 +29,7 @@ public class MyLabSMP extends JavaPlugin {
     private NPCManager npcManager;
     private CookieShopGUI cookieShopGUI;
     private CookieToolsManager cookieToolsManager;
+    private HomeManager homeManager;
 
     @Override
     public void onEnable() {
@@ -51,6 +52,7 @@ public class MyLabSMP extends JavaPlugin {
         npcManager = new NPCManager(this);
         cookieShopGUI = new CookieShopGUI(this);
         cookieToolsManager = new CookieToolsManager(this);
+        homeManager = new HomeManager(this);
 
         getServer().getPluginManager().registerEvents(sellGUI, this);
         getServer().getPluginManager().registerEvents(shopGUI, this);
@@ -106,6 +108,23 @@ public class MyLabSMP extends JavaPlugin {
 
         if (command.getName().equalsIgnoreCase("cookieblock")) {
             return cookieManager.handleBlockCommand(sender, args);
+        }
+
+        if (command.getName().equalsIgnoreCase("home")
+                || command.getName().equalsIgnoreCase("sethome")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("Only players can use this command.");
+                return true;
+            }
+            return homeManager.handleHome(player, command.getName());
+        }
+
+        if (command.getName().equalsIgnoreCase("tpa")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage("Only players can use this command.");
+                return true;
+            }
+            return homeManager.handleTpa(player, args);
         }
 
         if (command.getName().equalsIgnoreCase("give")) {
