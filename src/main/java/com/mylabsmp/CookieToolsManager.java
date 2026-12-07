@@ -69,48 +69,8 @@ public class CookieToolsManager implements Listener {
         }
 
         Block origin = event.getBlock();
-        if (isThreeByThreePickaxe(type)) {
-            Bukkit.getScheduler().runTask(plugin, () -> breakThreeByThree(player, origin, type));
-        } else if (type.equals("tree_axe") && isLog(origin.getType())) {
+        if (type.equals("tree_axe") && isLog(origin.getType())) {
             Bukkit.getScheduler().runTask(plugin, () -> fellTree(player, origin));
-        }
-    }
-
-    private boolean isThreeByThreePickaxe(String type) {
-        return "three_by_three_pickaxe".equals(type)
-                || "three_by_three_silk_touch".equals(type)
-                || "three_by_three_flameos".equals(type);
-    }
-
-    private void breakThreeByThree(Player player, Block origin, String type) {
-        if (!player.isOnline()) {
-            return;
-        }
-        ItemStack tool = player.getInventory().getItemInMainHand();
-        if (!type.equals(getSpecialType(tool))) {
-            return;
-        }
-
-        float pitch = player.getLocation().getPitch();
-        double dirX = player.getLocation().getDirection().getX();
-        double dirZ = player.getLocation().getDirection().getZ();
-
-        for (int a = -1; a <= 1; a++) {
-            for (int b = -1; b <= 1; b++) {
-                if (a == 0 && b == 0) {
-                    continue;
-                }
-
-                Block target;
-                if (pitch > 60 || pitch < -60) {
-                    target = origin.getRelative(a, 0, b);
-                } else if (Math.abs(dirX) > Math.abs(dirZ)) {
-                    target = origin.getRelative(0, a, b);
-                } else {
-                    target = origin.getRelative(a, b, 0);
-                }
-                breakExtraBlock(player, target, tool, type);
-            }
         }
     }
 
@@ -207,20 +167,7 @@ public class CookieToolsManager implements Listener {
             return;
         }
 
-        if ("three_by_three_flameos".equals(specialType)) {
-            List<ItemStack> drops = new ArrayList<>();
-            for (ItemStack drop : block.getDrops(tool)) {
-                drops.add(smeltIfPossible(drop));
-            }
-            block.setType(Material.AIR, false);
-            for (ItemStack drop : drops) {
-                if (drop != null && drop.getType() != Material.AIR) {
-                    block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), drop);
-                }
-            }
-        } else {
-            block.breakNaturally(tool);
-        }
+        block.breakNaturally(tool);
     }
 
     private ItemStack smeltIfPossible(ItemStack input) {
@@ -240,9 +187,9 @@ public class CookieToolsManager implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onFlameosMainBlockDrops(org.bukkit.event.block.BlockDropItemEvent event) {
+    public void onInstantSmeltMainBlockDrops(org.bukkit.event.block.BlockDropItemEvent event) {
         ItemStack tool = event.getPlayer().getInventory().getItemInMainHand();
-        if (!"three_by_three_flameos".equals(getSpecialType(tool))) {
+        if (!"instant_smelt_pickaxe".equals(getSpecialType(tool))) {
             return;
         }
 
