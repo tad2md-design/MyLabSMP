@@ -1,29 +1,22 @@
-
 balances: {}
-
 money-spawners: {}
-
-# The End stays unavailable until an admin changes this setting.
 end-unlocked: false
-
 cookie-blocks: []
-
 cookies: {}
-
 cookie-shop-prices:
-  three-by-three-silk-touch: 1000
-  three-by-three-flameos: 1000
-  netherite-armor-elytra: 2000
-  tree-axe: 1000
-  sell-chest: 900
-  sell-stick: 700
-  super-furnace: 900
-  mini-ore-robot: 800
-  coal-generator: 100
-  iron-generator: 250
-  gold-generator: 500
-  diamond-generator: 1000
-  emerald-generator: 1500
-  debris-generator: 2500
-  quartz-generator: 350
-  nether-gold-generator: 600
+  three-by-three-silk-touch: 80
+  three-by-three-flameos: 100
+  netherite-armor-elytra: 250
+  tree-axe: 70
+  sell-chest: 60
+  sell-stick: 45
+  super-furnace: 75
+  mini-ore-robot: 100
+  coal-generator: 15
+  iron-generator: 30
+  gold-generator: 50
+  diamond-generator: 80
+  emerald-generator: 110
+  debris-generator: 160
+  quartz-generator: 45
+  nether-gold-generator: 55
