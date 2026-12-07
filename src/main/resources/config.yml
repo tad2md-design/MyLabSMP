@@ -4,18 +4,18 @@ end-unlocked: false
 cookie-blocks: []
 cookies: {}
 cookie-shop-prices:
-  instant-smelt-pickaxe: 100
-  netherite-armor-elytra: 250
-  tree-axe: 70
-  sell-chest: 60
-  sell-stick: 45
-  super-furnace: 75
-  mini-ore-robot: 100
-  coal-generator: 15
-  iron-generator: 30
-  gold-generator: 50
-  diamond-generator: 80
-  emerald-generator: 110
-  debris-generator: 160
-  quartz-generator: 45
-  nether-gold-generator: 55
+  instant-smelt-pickaxe: 1000
+  netherite-armor-elytra: 2500
+  tree-axe: 700
+  sell-chest: 600
+  sell-stick: 450
+  super-furnace: 750
+  mini-ore-robot: 1000
+  coal-generator: 500
+  iron-generator: 600
+  gold-generator: 700
+  diamond-generator: 1000
+  emerald-generator: 1100
+  debris-generator: 2000
+  quartz-generator: 450
+  nether-gold-generator: 650
