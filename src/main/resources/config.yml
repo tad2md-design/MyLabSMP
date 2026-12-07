@@ -4,8 +4,7 @@ end-unlocked: false
 cookie-blocks: []
 cookies: {}
 cookie-shop-prices:
-  three-by-three-silk-touch: 80
-  three-by-three-flameos: 100
+  instant-smelt-pickaxe: 100
   netherite-armor-elytra: 250
   tree-axe: 70
   sell-chest: 60
