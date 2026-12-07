@@ -1,4 +1,3 @@
-
 name: MyLabSMP
 version: 1.0
 main: com.mylabsmp.MyLabSMP
@@ -11,6 +10,9 @@ commands:
     description: Shows your balance
   shop:
     description: Opens the shop
+  cookies:
+    description: Shows your Cookie balance; admins can grant test Cookies
+    usage: /cookies or /cookies give <player> <amount>
   cookieshop:
     description: Opens the Cookie Shop
   cookieblock:
