@@ -108,10 +108,31 @@ public class CookieShopGUI implements Listener {
         player.openInventory(inventory);
     }
 
+    private int getShopPrice(String key) {
+        return switch (key) {
+            case "three-by-three-silk-touch" -> 80;
+            case "three-by-three-flameos" -> 100;
+            case "netherite-armor-elytra" -> 250;
+            case "tree-axe" -> 70;
+            case "sell-chest" -> 60;
+            case "sell-stick" -> 45;
+            case "super-furnace" -> 75;
+            case "mini-ore-robot" -> 100;
+            case "coal-generator" -> 15;
+            case "iron-generator" -> 30;
+            case "gold-generator" -> 50;
+            case "diamond-generator" -> 80;
+            case "emerald-generator" -> 110;
+            case "debris-generator" -> 160;
+            case "quartz-generator" -> 45;
+            case "nether-gold-generator" -> 55;
+            default -> 0;
+        };
+    }
+
     private ItemStack shopItem(
             Material material, String priceKey, String name, String description) {
-        int price = plugin.getConfig().getInt(
-                "cookie-shop-prices." + priceKey, 0);
+        int price = getShopPrice(priceKey);
         List<String> lore = new ArrayList<>();
         lore.add(ChatColor.GRAY + description);
         lore.add("");
@@ -225,7 +246,7 @@ public class CookieShopGUI implements Listener {
             return;
         }
 
-        int price = plugin.getConfig().getInt("cookie-shop-prices." + key, 0);
+        int price = getShopPrice(key);
         if (price <= 0) {
             player.sendMessage(ChatColor.RED + "This Cookie Shop price has not been configured yet.");
             return;
