@@ -46,6 +46,7 @@ public class OreSystemManager implements Listener {
     private final Map<String, String> generators = new HashMap<>();
     private final Map<UUID, UUID> robots = new HashMap<>();
     private final Map<UUID, Long> robotCooldowns = new HashMap<>();
+    private final Map<String, Long> generatorCooldowns = new HashMap<>();
     private final Map<String, Long> pendingRestore = new HashMap<>();
     private boolean pendingRestoreDirty;
     private BukkitTask restoreTask;
@@ -213,8 +214,17 @@ public class OreSystemManager implements Listener {
         if (ore == null) return;
         event.setCancelled(true);
 
-        Long last = robotCooldowns.get(player.getUniqueId());
         long now = System.currentTimeMillis();
+        long generatorDelay = generatorDelayMillis(ore);
+        Long generatorLast = generatorCooldowns.get(key);
+        if (generatorLast != null && now - generatorLast < generatorDelay) {
+            long secondsLeft = Math.max(1L, (generatorDelay - (now - generatorLast) + 999L) / 1000L);
+            player.sendActionBar(net.kyori.adventure.text.Component.text(
+                    "Generator se obnoví za " + secondsLeft + " s",
+                    net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+            return;
+        }
+        Long last = robotCooldowns.get(player.getUniqueId());
         if (last != null && now - last < ROBOT_COOLDOWN_MS) return;
 
         UUID robotId = robots.get(player.getUniqueId());
@@ -244,8 +254,23 @@ public class OreSystemManager implements Listener {
         leftovers.values().forEach(leftover -> player.getWorld().dropItemNaturally(
                 player.getLocation(), leftover));
         robotCooldowns.put(player.getUniqueId(), now);
+        generatorCooldowns.put(key, now);
         player.sendMessage(ChatColor.GREEN + "Mini Ore Robot mined "
                 + ChatColor.AQUA + ore.toLowerCase().replace('_', ' ') + ChatColor.GREEN + "!");
+    }
+
+    private long generatorDelayMillis(String ore) {
+        return switch (ore) {
+            case "COAL_ORE", "DEEPSLATE_COAL_ORE" -> 5_000L;
+            case "IRON_ORE", "DEEPSLATE_IRON_ORE" -> 10_000L;
+            case "GOLD_ORE", "DEEPSLATE_GOLD_ORE" -> 15_000L;
+            case "NETHER_GOLD_ORE" -> 20_000L;
+            case "DIAMOND_ORE", "DEEPSLATE_DIAMOND_ORE" -> 30_000L;
+            case "EMERALD_ORE", "DEEPSLATE_EMERALD_ORE" -> 40_000L;
+            case "NETHER_QUARTZ_ORE" -> 45_000L;
+            case "ANCIENT_DEBRIS" -> 60_000L;
+            default -> 30_000L;
+        };
     }
 
     private void removeRobot(UUID owner) {
