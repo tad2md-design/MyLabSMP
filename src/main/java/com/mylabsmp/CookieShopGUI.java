@@ -57,13 +57,9 @@ public class CookieShopGUI implements Listener {
         ));
 
         inventory.setItem(10, shopItem(
-                Material.NETHERITE_PICKAXE, "three-by-three-silk-touch",
-                ChatColor.AQUA + "3x3 Silk Touch Pickaxe",
-                "Mines a 3x3 area and keeps ores intact."));
-        inventory.setItem(11, shopItem(
-                Material.NETHERITE_PICKAXE, "three-by-three-flameos",
-                ChatColor.GOLD + "3x3 Flameos Pickaxe",
-                "Mines a 3x3 area and instantly smelts smeltable ores."));
+                Material.NETHERITE_PICKAXE, "instant-smelt-pickaxe",
+                ChatColor.GOLD + "Instant Smelt Pickaxe",
+                "Mines one block normally and instantly smelts smeltable ore drops."));
         inventory.setItem(13, shopItem(
                 Material.NETHERITE_CHESTPLATE, "netherite-armor-elytra",
                 ChatColor.DARK_PURPLE + "Netherite Armor + Elytra",
@@ -109,25 +105,7 @@ public class CookieShopGUI implements Listener {
     }
 
     private int getShopPrice(String key) {
-        return switch (key) {
-            case "three-by-three-silk-touch" -> 80;
-            case "three-by-three-flameos" -> 100;
-            case "netherite-armor-elytra" -> 250;
-            case "tree-axe" -> 70;
-            case "sell-chest" -> 60;
-            case "sell-stick" -> 45;
-            case "super-furnace" -> 75;
-            case "mini-ore-robot" -> 100;
-            case "coal-generator" -> 15;
-            case "iron-generator" -> 30;
-            case "gold-generator" -> 50;
-            case "diamond-generator" -> 80;
-            case "emerald-generator" -> 110;
-            case "debris-generator" -> 160;
-            case "quartz-generator" -> 45;
-            case "nether-gold-generator" -> 55;
-            default -> 0;
-        };
+        return Math.max(0, plugin.getConfig().getInt("cookie-shop-prices." + key, 0));
     }
 
     private ItemStack shopItem(
@@ -171,15 +149,11 @@ public class CookieShopGUI implements Listener {
 
     private void applyBestEnchantments(ItemMeta meta, String specialType, Material material) {
         switch (specialType) {
-            case "three_by_three_pickaxe", "three_by_three_silk_touch", "three_by_three_flameos" -> {
+            case "instant_smelt_pickaxe" -> {
                 meta.addEnchant(org.bukkit.enchantments.Enchantment.EFFICIENCY, 5, true);
                 meta.addEnchant(org.bukkit.enchantments.Enchantment.UNBREAKING, 3, true);
                 meta.addEnchant(org.bukkit.enchantments.Enchantment.MENDING, 1, true);
-                if (specialType.equals("three_by_three_silk_touch")) {
-                    meta.addEnchant(org.bukkit.enchantments.Enchantment.SILK_TOUCH, 1, true);
-                } else {
-                    meta.addEnchant(org.bukkit.enchantments.Enchantment.FORTUNE, 3, true);
-                }
+                meta.addEnchant(org.bukkit.enchantments.Enchantment.FORTUNE, 3, true);
             }
             case "tree_axe" -> {
                 meta.addEnchant(org.bukkit.enchantments.Enchantment.EFFICIENCY, 5, true);
@@ -224,8 +198,7 @@ public class CookieShopGUI implements Listener {
         }
 
         String key = switch (event.getRawSlot()) {
-            case 10 -> "three-by-three-silk-touch";
-            case 11 -> "three-by-three-flameos";
+            case 10 -> "instant-smelt-pickaxe";
             case 13 -> "netherite-armor-elytra";
             case 14 -> "super-furnace";
             case 15 -> "tree-axe";
@@ -283,12 +256,10 @@ public class CookieShopGUI implements Listener {
     private List<ItemStack> createRewards(String key) {
         List<ItemStack> rewards = new ArrayList<>();
         switch (key) {
-            case "three-by-three-silk-touch" -> rewards.add(specialItem(
-                    Material.NETHERITE_PICKAXE, ChatColor.AQUA + "3x3 Silk Touch Pickaxe",
-                    "Mines a 3x3 area and keeps ores intact.", "three_by_three_silk_touch"));
-            case "three-by-three-flameos" -> rewards.add(specialItem(
-                    Material.NETHERITE_PICKAXE, ChatColor.GOLD + "3x3 Flameos Pickaxe",
-                    "Mines a 3x3 area and instantly smelts smeltable ores.", "three_by_three_flameos"));
+            case "instant-smelt-pickaxe" -> rewards.add(specialItem(
+                    Material.NETHERITE_PICKAXE, ChatColor.GOLD + "Instant Smelt Pickaxe",
+                    "Mines one block normally and instantly smelts smeltable ore drops.",
+                    "instant_smelt_pickaxe"));
             case "netherite-armor-elytra" -> {
                 rewards.add(specialItem(Material.NETHERITE_HELMET,
                         ChatColor.DARK_PURPLE + "Cookie Netherite Helmet", "Cookie Shop armor.", "cookie_armor"));
