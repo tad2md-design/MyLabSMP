@@ -207,17 +207,35 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
     }
 
     private void createPortalLabel(World world, String tag, double x, String text) {
+        // Přesný střed dvoublokového portálu; ponecháme vždy jen jeden hologram.
         Location loc = new Location(world, x, 74.15, 6.5);
+        TextDisplay keep = null;
+
         for (TextDisplay existing : world.getEntitiesByClass(TextDisplay.class)) {
-            if (existing.getScoreboardTags().contains(tag)) {
-                // Posuň i starší hologram na opravenou pozici (nezakládej další kopii).
-                existing.teleport(loc);
-                existing.setText(text);
-                existing.setBillboard(Display.Billboard.CENTER);
-                existing.setAlignment(TextDisplay.TextAlignment.CENTER);
-                return;
+            if (!existing.getScoreboardTags().contains(tag)) {
+                continue;
+            }
+
+            if (keep == null) {
+                keep = existing;
+            } else {
+                // Odstraň všechny starší duplicitní kopie stejného nápisu.
+                existing.remove();
             }
         }
+
+        if (keep != null) {
+            keep.teleport(loc);
+            keep.setText(text);
+            keep.setBillboard(Display.Billboard.CENTER);
+            keep.setAlignment(TextDisplay.TextAlignment.CENTER);
+            keep.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+            keep.setSeeThrough(true);
+            keep.setShadowed(true);
+            keep.setLineWidth(200);
+            return;
+        }
+
         world.spawn(loc, TextDisplay.class, display -> {
             display.setText(text);
             display.setBillboard(Display.Billboard.CENTER);
