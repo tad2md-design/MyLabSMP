@@ -29,7 +29,7 @@ public class ShopGUI implements Listener {
     private static final int SHULKER_BOX_PRICE = 10_000;
     private static final int FULL_GEAR_BOX_PRICE = 2_000_000;
     private static final int STEAK_STACK_PRICE = 1_000;
-    private static final int ENCHANTED_GOLDEN_APPLE_STACK_PRICE = 10_000;
+    private static final int GOLDEN_APPLE_STACK_PRICE = 10_000;
     private static final int ROCKET_STACK_PRICE = 1_000;
     private static final int MAX_ELYTRA_PRICE = 400_000_000;
 
@@ -99,11 +99,11 @@ public class ShopGUI implements Listener {
                 List.of(ChatColor.GRAY + "A full stack of cooked beef.")
         ));
         inventory.setItem(15, createShopItem(
-                Material.ENCHANTED_GOLDEN_APPLE,
-                ChatColor.GOLD + "64x Enchanted Golden Apples",
-                ENCHANTED_GOLDEN_APPLE_STACK_PRICE,
+                Material.GOLDEN_APPLE,
+                ChatColor.GOLD + "64x Golden Apples",
+                GOLDEN_APPLE_STACK_PRICE,
                 64,
-                List.of(ChatColor.GRAY + "A full stack of enchanted golden apples.")
+                List.of(ChatColor.GRAY + "A full stack of normal golden apples.")
         ));
         inventory.setItem(16, createRocketDisplayItem());
         inventory.setItem(22, createMaxElytraDisplayItem());
@@ -363,8 +363,8 @@ public class ShopGUI implements Listener {
                     FULL_GEAR_BOX_PRICE, "Full Netherite Gear Box");
             case 14 -> purchase(player, new ItemStack(Material.COOKED_BEEF, 64),
                     STEAK_STACK_PRICE, "64 Steak");
-            case 15 -> purchase(player, new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, 64),
-                    ENCHANTED_GOLDEN_APPLE_STACK_PRICE, "64 Enchanted Golden Apples");
+            case 15 -> purchase(player, new ItemStack(Material.GOLDEN_APPLE, 64),
+                    GOLDEN_APPLE_STACK_PRICE, "64 Golden Apples");
             case 16 -> {
                 ItemStack rockets = new ItemStack(Material.FIREWORK_ROCKET, 64);
                 if (rockets.getItemMeta() instanceof FireworkMeta meta) {
