@@ -480,7 +480,7 @@ public class SpawnerManager implements Listener {
 
                         if (seconds <= 0) continue;
 
-                        double income = getIncome(spawner.mob);
+                        double income = getIncome(spawner.mob) * spawner.level;
 
                         if (income > 0) {
                             plugin.getEconomy().addMoney(
