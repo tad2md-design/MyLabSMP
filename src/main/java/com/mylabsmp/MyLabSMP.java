@@ -25,6 +25,7 @@ public class MyLabSMP extends JavaPlugin {
     private CookieManager cookieManager;
     private NPCManager npcManager;
     private CookieShopGUI cookieShopGUI;
+    private MobSackManager mobSackManager;
     private CookieToolsManager cookieToolsManager;
     private HomeManager homeManager;
     private AntiCheatManager antiCheatManager;
@@ -42,6 +43,7 @@ public class MyLabSMP extends JavaPlugin {
         sidebarManager = new SidebarManager(this);
         randomTeleportManager = new RandomTeleportManager(this);
         cookieManager = new CookieManager(this);
+        mobSackManager = new MobSackManager(this);
         spawnProtectionManager = new SpawnProtectionManager(this);
         auctionHouse = new AuctionHouse(this);
         shopGUI = new ShopGUI(this);
@@ -55,6 +57,7 @@ public class MyLabSMP extends JavaPlugin {
         getServer().getPluginManager().registerEvents(sellGUI, this);
         getServer().getPluginManager().registerEvents(shopGUI, this);
         getServer().getPluginManager().registerEvents(cookieShopGUI, this);
+        getServer().getPluginManager().registerEvents(mobSackManager, this);
         getServer().getPluginManager().registerEvents(homeManager, this);
         getCommand("spawn").setExecutor(spawnProtectionManager);
         getCommand("rtp").setExecutor(randomTeleportManager);
@@ -178,6 +181,7 @@ public class MyLabSMP extends JavaPlugin {
     public CookieManager getCookieManager() { return cookieManager; }
     public ShopGUI getShopGUI() { return shopGUI; }
     public CookieShopGUI getCookieShopGUI() { return cookieShopGUI; }
+    public MobSackManager getMobSackManager() { return mobSackManager; }
     public SellGUI getSellGUI() { return sellGUI; }
     public AuctionHouse getAuctionHouse() { return auctionHouse; }
     public OreSystemManager getOreSystemManager() { return oreSystemManager; }
