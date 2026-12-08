@@ -18,9 +18,9 @@ import java.util.UUID;
 public class CookieManager {
     private static final long TICKS_PER_COOKIE = 20L * 60L;
     private static final String SPAWN_WORLD = "world";
-    private static final int MIN_X = 16, MAX_X = 26;
-    private static final int MIN_Y = 68, MAX_Y = 106;
-    private static final int MIN_Z = -63, MAX_Z = -53;
+    private static final int MIN_X = -136, MAX_X = -122;
+    private static final int MIN_Y = 70, MAX_Y = 106;
+    private static final int MIN_Z = -4, MAX_Z = 9;
 
     private final MyLabSMP plugin;
     private final Set<String> cookieBlocks = new HashSet<>();
@@ -44,8 +44,9 @@ public class CookieManager {
         if (location == null || location.getWorld() == null
                 || !SPAWN_WORLD.equalsIgnoreCase(location.getWorld().getName())) return false;
         int x = location.getBlockX(), y = location.getBlockY(), z = location.getBlockZ();
-        return x >= MIN_X && x <= MAX_X && y >= MIN_Y && y <= MAX_Y
-                && z >= MIN_Z && z <= MAX_Z;
+        return cookieBlocks.contains(key(location))
+                || (x >= MIN_X && x <= MAX_X && y >= MIN_Y && y <= MAX_Y
+                && z >= MIN_Z && z <= MAX_Z);
     }
 
     private void tick() {
@@ -102,7 +103,7 @@ public class CookieManager {
             player.sendMessage(ChatColor.YELLOW + "Use /cookieblock add, remove or list."); return true;
         }
         if (args[0].equalsIgnoreCase("list")) {
-            player.sendMessage(ChatColor.GOLD + "Spawn Cookie area: world X 16–26, Y 68–106, Z -63–-53");
+            player.sendMessage(ChatColor.GOLD + "Spawn Cookie area: world X -136–-122, Y 70–106, Z -4–9");
             player.sendMessage(ChatColor.GOLD + "Extra marked blocks: " + cookieBlocks.size());
             for (String block : cookieBlocks) player.sendMessage(ChatColor.GRAY + "- " + block);
             return true;
