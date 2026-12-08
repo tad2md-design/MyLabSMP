@@ -14,6 +14,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -27,6 +30,7 @@ public class SpawnerManager implements Listener {
 
     private final MyLabSMP plugin;
     private final NamespacedKey spawnerKey;
+    private final NamespacedKey spawnerLevelKey;
 
     private final Map<String, Double> spawnerIncomes = new HashMap<>();
     private final Map<String, PlacedSpawner> placedSpawners = new HashMap<>();
@@ -38,12 +42,13 @@ public class SpawnerManager implements Listener {
         private final String mob;
         private final UUID owner;
         private final String world;
+        private long level;
         private final int x, y, z;
         private long lastPaid;
 
         private PlacedSpawner(
                 String mob, UUID owner, String world,
-                int x, int y, int z, long lastPaid) {
+                int x, int y, int z, long lastPaid, long level) {
             this.mob = mob;
             this.owner = owner;
             this.world = world;
@@ -51,12 +56,14 @@ public class SpawnerManager implements Listener {
             this.y = y;
             this.z = z;
             this.lastPaid = lastPaid;
+            this.level = Math.max(1L, level);
         }
     }
 
     public SpawnerManager(MyLabSMP plugin) {
         this.plugin = plugin;
         this.spawnerKey = new NamespacedKey(plugin, "money_spawner");
+        this.spawnerLevelKey = new NamespacedKey(plugin, "money_spawner_level");
 
         loadMobIncomes();
         loadPlacedSpawners();
@@ -190,28 +197,28 @@ public class SpawnerManager implements Listener {
     }
 
     public ItemStack createSpawnerItem(String mob, int amount) {
-        if (!spawnerIncomes.containsKey(mob) || amount < 1) {
+        return createSpawnerItem(mob, amount, 1L);
+    }
+
+    public ItemStack createSpawnerItem(String mob, int amount, long level) {
+        if (!spawnerIncomes.containsKey(mob) || amount < 1 || level < 1) {
             return null;
         }
 
         ItemStack item = new ItemStack(Material.SPAWNER, amount);
         ItemMeta meta = item.getItemMeta();
-
         if (meta == null) return null;
 
-        meta.setDisplayName(ChatColor.GOLD + mob + " Money Spawner");
+        double rate = getIncome(mob) * level;
+        meta.setDisplayName(ChatColor.GOLD + mob + " Money Spawner " + ChatColor.YELLOW + "Level " + level);
         meta.setLore(java.util.List.of(
                 ChatColor.GRAY + "Generates money automatically",
-                ChatColor.GREEN + "$" + getIncome(mob) + " per second",
+                ChatColor.GREEN + "$" + String.format(java.util.Locale.US, "%.2f", rate) + " per second",
+                ChatColor.YELLOW + "Level: " + level,
                 ChatColor.YELLOW + "Place to activate"
         ));
-
-        meta.getPersistentDataContainer().set(
-                spawnerKey,
-                PersistentDataType.STRING,
-                mob
-        );
-
+        meta.getPersistentDataContainer().set(spawnerKey, PersistentDataType.STRING, mob);
+        meta.getPersistentDataContainer().set(spawnerLevelKey, PersistentDataType.LONG, level);
         item.setItemMeta(meta);
         return item;
     }
@@ -220,23 +227,87 @@ public class SpawnerManager implements Listener {
     public void onSpawnerPlace(BlockPlaceEvent event) {
         ItemStack item = event.getItemInHand();
         ItemMeta meta = item.getItemMeta();
-
         if (meta == null) return;
 
-        String mob = meta.getPersistentDataContainer().get(
-                spawnerKey,
-                PersistentDataType.STRING
-        );
-
+        String mob = meta.getPersistentDataContainer().get(spawnerKey, PersistentDataType.STRING);
         if (mob == null || !spawnerIncomes.containsKey(mob)) return;
 
-        Location location = event.getBlockPlaced().getLocation();
-
-        registerSpawner(location, mob, event.getPlayer().getUniqueId());
-
-        event.getPlayer().sendMessage(
-                ChatColor.GREEN + "You placed a " + mob + " Money Spawner!"
+        long level = meta.getPersistentDataContainer().getOrDefault(
+                spawnerLevelKey, PersistentDataType.LONG, 1L
         );
+        registerSpawner(event.getBlockPlaced().getLocation(), mob,
+                event.getPlayer().getUniqueId(), Math.max(1L, level));
+
+        event.getPlayer().sendMessage(ChatColor.GREEN + "You placed a "
+                + mob + " Money Spawner (Level " + level + ")!");
+    }
+
+    // Shift + pravé kliknutí stejným typem spawneru na položený spawner = sloučení levelů.
+    @EventHandler
+    public void onSpawnerMerge(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND
+                || event.getAction() != Action.RIGHT_CLICK_BLOCK
+                || !event.getPlayer().isSneaking()
+                || event.getClickedBlock() == null
+                || event.getClickedBlock().getType() != Material.SPAWNER) {
+            return;
+        }
+
+        ItemStack held = event.getPlayer().getInventory().getItemInMainHand();
+        ItemMeta meta = held.getItemMeta();
+        if (meta == null) return;
+
+        String heldMob = meta.getPersistentDataContainer().get(spawnerKey, PersistentDataType.STRING);
+        if (heldMob == null || !spawnerIncomes.containsKey(heldMob)) return;
+
+        String key = getKey(event.getClickedBlock().getLocation());
+        PlacedSpawner placed = placedSpawners.get(key);
+        if (placed == null) return;
+
+        event.setCancelled(true);
+        if (!placed.mob.equalsIgnoreCase(heldMob)) {
+            event.getPlayer().sendMessage(ChatColor.RED
+                    + "You can only merge the same type of spawner!");
+            return;
+        }
+
+        long heldLevel = meta.getPersistentDataContainer().getOrDefault(
+                spawnerLevelKey, PersistentDataType.LONG, 1L
+        );
+        if (heldLevel < 1) heldLevel = 1L;
+
+        final long newLevel;
+        try {
+            newLevel = Math.addExact(placed.level, heldLevel);
+        } catch (ArithmeticException overflow) {
+            event.getPlayer().sendMessage(ChatColor.RED + "This spawner has reached the maximum supported level.");
+            return;
+        }
+
+        // Vyplatíme dosavadní čas podle starého levelu, než změníme násobitel.
+        long now = System.currentTimeMillis();
+        double elapsedSeconds = Math.max(0L, now - placed.lastPaid) / 1000.0;
+        if (elapsedSeconds > 0) {
+            plugin.getEconomy().addMoney(placed.owner,
+                    getIncome(placed.mob) * placed.level * elapsedSeconds);
+        }
+
+        placed.level = newLevel;
+        placed.lastPaid = now;
+
+        if (held.getAmount() > 1) {
+            held.setAmount(held.getAmount() - 1);
+        } else {
+            event.getPlayer().getInventory().setItemInMainHand(null);
+        }
+
+        saveSpawners();
+        event.getPlayer().sendMessage(ChatColor.GREEN + "Spawner merged! "
+                + ChatColor.YELLOW + placed.mob + " Level " + newLevel
+                + ChatColor.GREEN + " now earns "
+                + ChatColor.YELLOW + "$" + String.format(java.util.Locale.US, "%.2f",
+                getIncome(placed.mob) * newLevel) + "/s"
+                + ChatColor.GREEN + ". The added spawner was consumed.");
     }
 
     @EventHandler
@@ -292,7 +363,7 @@ public class SpawnerManager implements Listener {
         event.setDropItems(false);
         event.setExpToDrop(0);
 
-        ItemStack item = createSpawnerItem(spawner.mob, 1);
+        ItemStack item = createSpawnerItem(spawner.mob, 1, spawner.level);
         if (item != null) {
             event.getBlock().getWorld().dropItemNaturally(location, item);
         }
@@ -336,7 +407,8 @@ public class SpawnerManager implements Listener {
                         plugin.getConfig().getInt(path + ".x"),
                         plugin.getConfig().getInt(path + ".y"),
                         plugin.getConfig().getInt(path + ".z"),
-                        plugin.getConfig().getLong(path + ".last-paid")
+                        plugin.getConfig().getLong(path + ".last-paid"),
+                        plugin.getConfig().getLong(path + ".level", 1L)
                 );
 
                 if (spawnerIncomes.containsKey(mob)) {
@@ -349,20 +421,19 @@ public class SpawnerManager implements Listener {
     }
 
     public boolean registerSpawner(Location location, String mob, UUID owner) {
-        if (location.getWorld() == null || !spawnerIncomes.containsKey(mob)) {
+        return registerSpawner(location, mob, owner, 1L);
+    }
+
+    public boolean registerSpawner(Location location, String mob, UUID owner, long level) {
+        if (location.getWorld() == null || !spawnerIncomes.containsKey(mob) || level < 1) {
             return false;
         }
 
         placedSpawners.put(getKey(location), new PlacedSpawner(
-                mob,
-                owner,
-                location.getWorld().getName(),
-                location.getBlockX(),
-                location.getBlockY(),
-                location.getBlockZ(),
-                System.currentTimeMillis()
+                mob, owner, location.getWorld().getName(),
+                location.getBlockX(), location.getBlockY(), location.getBlockZ(),
+                System.currentTimeMillis(), level
         ));
-
         saveSpawners();
         return true;
     }
@@ -385,7 +456,7 @@ public class SpawnerManager implements Listener {
         for (PlacedSpawner spawner : placedSpawners.values()) {
             long elapsed = Math.max(0, now - spawner.lastPaid);
             double seconds = elapsed / 1000.0;
-            double income = getIncome(spawner.mob);
+            double income = getIncome(spawner.mob) * spawner.level;
 
             if (income > 0 && seconds > 0) {
                 plugin.getEconomy().addMoney(spawner.owner, income * seconds);
@@ -452,6 +523,7 @@ public class SpawnerManager implements Listener {
             plugin.getConfig().set(path + ".y", spawner.y);
             plugin.getConfig().set(path + ".z", spawner.z);
             plugin.getConfig().set(path + ".last-paid", spawner.lastPaid);
+            plugin.getConfig().set(path + ".level", spawner.level);
         }
 
         plugin.saveConfig();
