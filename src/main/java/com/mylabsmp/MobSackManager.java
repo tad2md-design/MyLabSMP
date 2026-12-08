@@ -81,6 +81,11 @@ public class MobSackManager implements Listener {
         if (!isMobSack(sack) || !(event.getRightClicked() instanceof Mob mob)) return;
 
         event.setCancelled(true);
+        if (isForbiddenMob(mob.getType())) {
+            event.getPlayer().sendMessage(ChatColor.RED
+                    + "This powerful boss mob cannot be stored in a Mob Sack!");
+            return;
+        }
         List<String> contents = getContents(sack);
         if (contents.size() >= CAPACITY) {
             event.getPlayer().sendMessage(ChatColor.RED + "Your Mob Sack is full (10/10)!");
@@ -146,6 +151,12 @@ public class MobSackManager implements Listener {
         player.sendMessage(ChatColor.GREEN + "Released " + ChatColor.YELLOW
                 + formatName(type) + ChatColor.GREEN + "! "
                 + ChatColor.GRAY + "(" + contents.size() + "/" + CAPACITY + ")");
+    }
+
+    private boolean isForbiddenMob(EntityType type) {
+        return type == EntityType.WARDEN
+                || type == EntityType.ELDER_GUARDIAN
+                || type == EntityType.ENDER_DRAGON;
     }
 
     private String formatName(EntityType type) {
