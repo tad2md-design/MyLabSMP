@@ -60,6 +60,10 @@ public class CookieShopGUI implements Listener {
                 Material.NETHERITE_PICKAXE, "instant-smelt-pickaxe",
                 ChatColor.GOLD + "Instant Smelt Pickaxe",
                 "Mines one block normally and instantly smelts smeltable ore drops."));
+        inventory.setItem(11, shopItem(
+                Material.NETHERITE_PICKAXE, "wide-mining-pickaxe",
+                ChatColor.AQUA + "2-Block Mining Pickaxe",
+                "Mines the target block and the block directly above it (1 wide x 2 tall)."));
         inventory.setItem(13, shopItem(
                 Material.NETHERITE_CHESTPLATE, "netherite-armor-elytra",
                 ChatColor.DARK_PURPLE + "Netherite Armor + Elytra",
@@ -149,7 +153,7 @@ public class CookieShopGUI implements Listener {
 
     private void applyBestEnchantments(ItemMeta meta, String specialType, Material material) {
         switch (specialType) {
-            case "instant_smelt_pickaxe" -> {
+            case "instant_smelt_pickaxe", "wide_mining_pickaxe" -> {
                 meta.addEnchant(org.bukkit.enchantments.Enchantment.EFFICIENCY, 5, true);
                 meta.addEnchant(org.bukkit.enchantments.Enchantment.UNBREAKING, 3, true);
                 meta.addEnchant(org.bukkit.enchantments.Enchantment.MENDING, 1, true);
@@ -199,6 +203,7 @@ public class CookieShopGUI implements Listener {
 
         String key = switch (event.getRawSlot()) {
             case 10 -> "instant-smelt-pickaxe";
+            case 11 -> "wide-mining-pickaxe";
             case 13 -> "netherite-armor-elytra";
             case 14 -> "super-furnace";
             case 15 -> "tree-axe";
@@ -258,8 +263,12 @@ public class CookieShopGUI implements Listener {
         switch (key) {
             case "instant-smelt-pickaxe" -> rewards.add(specialItem(
                     Material.NETHERITE_PICKAXE, ChatColor.GOLD + "Instant Smelt Pickaxe",
-                    "Mines one block normally and instantly smelts smeltable ore drops.",
+                    "Instantly smelts ore drops into their smelted items.",
                     "instant_smelt_pickaxe"));
+            case "wide-mining-pickaxe" -> rewards.add(specialItem(
+                    Material.NETHERITE_PICKAXE, ChatColor.AQUA + "2-Block Mining Pickaxe",
+                    "Mines the block you break and the block directly above it. Maximum: 2 blocks per swing.",
+                    "wide_mining_pickaxe"));
             case "netherite-armor-elytra" -> {
                 rewards.add(specialItem(Material.NETHERITE_HELMET,
                         ChatColor.DARK_PURPLE + "Cookie Netherite Helmet", "Cookie Shop armor.", "cookie_armor"));
