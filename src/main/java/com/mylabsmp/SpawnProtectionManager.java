@@ -207,10 +207,17 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
     }
 
     private void createPortalLabel(World world, String tag, double x, String text) {
-        for (TextDisplay existing : world.getEntitiesByClass(TextDisplay.class)) {
-            if (existing.getScoreboardTags().contains(tag)) return;
-        }
         Location loc = new Location(world, x, 74.15, 6.5);
+        for (TextDisplay existing : world.getEntitiesByClass(TextDisplay.class)) {
+            if (existing.getScoreboardTags().contains(tag)) {
+                // Posuň i starší hologram na opravenou pozici (nezakládej další kopii).
+                existing.teleport(loc);
+                existing.setText(text);
+                existing.setBillboard(Display.Billboard.CENTER);
+                existing.setAlignment(TextDisplay.TextAlignment.CENTER);
+                return;
+            }
+        }
         world.spawn(loc, TextDisplay.class, display -> {
             display.setText(text);
             display.setBillboard(Display.Billboard.CENTER);
