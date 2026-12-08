@@ -7,6 +7,7 @@ import org.bukkit.Location;
 import org.bukkit.Color;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.TextDisplay;
+import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Mob;
@@ -46,9 +47,9 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
 
     private final String WORLD = "world";
 
-    private final double SPAWN_X = -129.5;
+    private final double SPAWN_X = -128.5;
     private final double SPAWN_Y = 71.0;
-    private final double SPAWN_Z = -1.5;
+    private final double SPAWN_Z = -0.5;
 
     private final int MIN_X = -136;
     private final int MAX_X = -122;
@@ -96,6 +97,7 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
                     10L
             );
             createPortalLabels(world);
+            Bukkit.getScheduler().runTaskTimer(plugin, () -> spawnPortalEffects(world), 5L, 5L);
         } else {
             plugin.getLogger().warning("World 'world' was not found!");
         }
@@ -182,8 +184,26 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
     }
 
     private void createPortalLabels(World world) {
-        createPortalLabel(world, "mylabsmp_shop_portal_label", -126.0, "§6§lSHOP");
-        createPortalLabel(world, "mylabsmp_rtp_portal_label", -133.0, "§b§lRTP");
+        createPortalLabel(world, "mylabsmp_shop_portal_label", -125.0, "§6§lSHOP");
+        createPortalLabel(world, "mylabsmp_rtp_portal_label", -132.0, "§b§lRTP");
+    }
+
+    // Viditelné částicové efekty uvnitř obou portálových otvorů.
+    private void spawnPortalEffects(World world) {
+        for (int x = SHOP_MIN_X; x <= SHOP_MAX_X; x++) {
+            for (int y = PORTAL_MIN_Y; y <= PORTAL_MAX_Y; y++) {
+                Location point = new Location(world, x + 0.5, y + 0.5, PORTAL_Z + 0.5);
+                world.spawnParticle(Particle.FLAME, point, 5, 0.12, 0.28, 0.025, 0.005);
+                world.spawnParticle(Particle.END_ROD, point, 1, 0.10, 0.22, 0.02, 0.005);
+            }
+        }
+        for (int x = RTP_MIN_X; x <= RTP_MAX_X; x++) {
+            for (int y = PORTAL_MIN_Y; y <= PORTAL_MAX_Y; y++) {
+                Location point = new Location(world, x + 0.5, y + 0.5, PORTAL_Z + 0.5);
+                world.spawnParticle(Particle.PORTAL, point, 12, 0.18, 0.30, 0.025, 0.08);
+                world.spawnParticle(Particle.END_ROD, point, 1, 0.10, 0.22, 0.02, 0.005);
+            }
+        }
     }
 
     private void createPortalLabel(World world, String tag, double x, String text) {
