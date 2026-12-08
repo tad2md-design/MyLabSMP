@@ -1,4 +1,3 @@
-
 package com.mylabsmp;
 
 import org.bukkit.Material;
@@ -54,13 +53,11 @@ public class SellPrices {
 
     private static double calculatePrice(Material material, String name) {
 
-        // NETHERITE
-        if (name.startsWith("NETHERITE_")) {
-            if (name.equals("NETHERITE_INGOT")) return 25_000_000;
-            if (name.equals("NETHERITE_BLOCK")) return 225_000_000;
-            if (name.equals("NETHERITE_SCRAP")) return 5_000_000;
-            return 1_000_000;
-        }
+        // NETHERITE: keep raw materials valuable, but prevent gear-box resale profit.
+        if (name.equals("NETHERITE_INGOT")) return 25_000_000;
+        if (name.equals("NETHERITE_BLOCK")) return 225_000_000;
+        if (name.equals("NETHERITE_SCRAP")) return 5_000_000;
+        if (name.startsWith("NETHERITE_")) return 100_000;
 
         // ARMOR
         if (name.endsWith("_HELMET")
@@ -124,8 +121,13 @@ public class SellPrices {
         // VALUABLE ITEMS
         if (name.equals("ELYTRA")) return 400_000_000;
         if (name.equals("TOTEM_OF_UNDYING")) return 1_000;
-        if (name.equals("ENCHANTED_GOLDEN_APPLE")) return 250_000;
-        if (name.equals("GOLDEN_APPLE")) return 10_000;
+        if (name.equals("ENCHANTED_GOLDEN_APPLE")) return 100;
+        if (name.equals("GOLDEN_APPLE")) return 100;
+
+        // SHOP STACKS: selling them must return less than their purchase cost.
+        if (name.equals("ENDER_PEARL")) return 10;
+        if (name.equals("COOKED_BEEF")) return 10;
+        if (name.equals("FIREWORK_ROCKET")) return 10;
 
         // FARMING
         if (name.equals("BAMBOO")) return 70;
@@ -147,7 +149,6 @@ public class SellPrices {
         // MOB DROPS
         if (name.equals("BLAZE_ROD")) return 500;
         if (name.equals("GHAST_TEAR")) return 2_000;
-        if (name.equals("ENDER_PEARL")) return 300;
         if (name.equals("SLIME_BALL")) return 100;
         if (name.equals("BONE")) return 30;
         if (name.equals("STRING")) return 30;
