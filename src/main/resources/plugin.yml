@@ -45,6 +45,8 @@ commands:
     description: Admin gift menu
   give:
     description: Gives a Money Spawner
+  openend:
+    description: Opens the End for all players (admin only)
   performance:
     description: Shows a server performance snapshot
 
