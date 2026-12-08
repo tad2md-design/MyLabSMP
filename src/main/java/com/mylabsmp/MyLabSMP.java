@@ -55,6 +55,7 @@ public class MyLabSMP extends JavaPlugin {
         getServer().getPluginManager().registerEvents(sellGUI, this);
         getServer().getPluginManager().registerEvents(shopGUI, this);
         getServer().getPluginManager().registerEvents(cookieShopGUI, this);
+        getServer().getPluginManager().registerEvents(homeManager, this);
         getCommand("spawn").setExecutor(spawnProtectionManager);
         getCommand("rtp").setExecutor(randomTeleportManager);
         getCommand("cookies").setExecutor(new CookieCommand(this));
@@ -103,9 +104,13 @@ public class MyLabSMP extends JavaPlugin {
         }
         if (command.getName().equalsIgnoreCase("mylabnpc")) return npcManager.handleCommand(sender, args);
         if (command.getName().equalsIgnoreCase("cookieblock")) return cookieManager.handleBlockCommand(sender, args);
+        if (command.getName().equalsIgnoreCase("homes")) {
+            if (!(sender instanceof Player player)) { sender.sendMessage("Only players can use this command."); return true; }
+            return homeManager.handleHomes(player);
+        }
         if (command.getName().equalsIgnoreCase("home") || command.getName().equalsIgnoreCase("sethome")) {
             if (!(sender instanceof Player player)) { sender.sendMessage("Only players can use this command."); return true; }
-            return homeManager.handleHome(player, command.getName());
+            return homeManager.handleHome(player, command.getName(), args);
         }
         if (command.getName().equalsIgnoreCase("tpa")) {
             if (!(sender instanceof Player player)) { sender.sendMessage("Only players can use this command."); return true; }
