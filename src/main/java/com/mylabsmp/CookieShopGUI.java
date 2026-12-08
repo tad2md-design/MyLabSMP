@@ -109,7 +109,8 @@ public class CookieShopGUI implements Listener {
     }
 
     private int getShopPrice(String key) {
-        return Math.max(0, plugin.getConfig().getInt("cookie-shop-prices." + key, 0));
+        int fallback = key.equals("wide-mining-pickaxe") ? 2000 : 0;
+        return Math.max(0, plugin.getConfig().getInt("cookie-shop-prices." + key, fallback));
     }
 
     private ItemStack shopItem(
