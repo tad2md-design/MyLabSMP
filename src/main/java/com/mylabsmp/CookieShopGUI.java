@@ -88,6 +88,10 @@ public class CookieShopGUI implements Listener {
                 Material.BLUE_DYE, "mini-ore-robot",
                 ChatColor.AQUA + "Mini Ore Robot",
                 "A small blue robot that follows you and mines generators."));
+        inventory.setItem(26, shopItem(
+                Material.BLUE_BUNDLE, "mob-sack",
+                ChatColor.AQUA + "Mob Sack",
+                "Stores up to 10 mobs. Shift + right-click a mob to capture it; shift + right-click air to release one."));
         inventory.setItem(28, shopItem(Material.COAL_BLOCK, "coal-generator",
                 ChatColor.GRAY + "Coal Generator", "One coal each time your robot mines it."));
         inventory.setItem(29, shopItem(Material.IRON_BLOCK, "iron-generator",
@@ -109,7 +113,8 @@ public class CookieShopGUI implements Listener {
     }
 
     private int getShopPrice(String key) {
-        int fallback = key.equals("wide-mining-pickaxe") ? 2000 : 0;
+        int fallback = key.equals("wide-mining-pickaxe") ? 2000
+                : key.equals("mob-sack") ? 3000 : 0;
         return Math.max(0, plugin.getConfig().getInt("cookie-shop-prices." + key, fallback));
     }
 
@@ -211,6 +216,7 @@ public class CookieShopGUI implements Listener {
             case 16 -> "sell-chest";
             case 22 -> "sell-stick";
             case 25 -> "mini-ore-robot";
+            case 26 -> "mob-sack";
             case 28 -> "coal-generator";
             case 29 -> "iron-generator";
             case 30 -> "gold-generator";
@@ -295,6 +301,7 @@ public class CookieShopGUI implements Listener {
                     Material.STICK, ChatColor.YELLOW + "Sell Stick",
                     "Use it to sell sellable items from your inventory.", "sell_stick"));
             case "mini-ore-robot" -> rewards.add(plugin.getOreSystemManager().createRobotItem());
+            case "mob-sack" -> rewards.add(plugin.getMobSackManager().createMobSack());
             case "coal-generator" -> rewards.add(plugin.getOreSystemManager().createGeneratorItem("COAL_ORE"));
             case "iron-generator" -> rewards.add(plugin.getOreSystemManager().createGeneratorItem("IRON_ORE"));
             case "gold-generator" -> rewards.add(plugin.getOreSystemManager().createGeneratorItem("GOLD_ORE"));
