@@ -27,8 +27,10 @@ commands:
     description: Opens auction house
   rtp:
     description: Random teleport
+  homes:
+    description: Opens your homes menu
   home:
-    description: Teleports home
+    description: Opens homes or teleports to a named home
   sethome:
     description: Sets home
   tpa:
