@@ -31,6 +31,7 @@ public class ShopGUI implements Listener {
     private static final int STEAK_STACK_PRICE = 1_000;
     private static final int GOLDEN_APPLE_STACK_PRICE = 10_000;
     private static final int ROCKET_STACK_PRICE = 1_000;
+    private static final int EXP_BOTTLE_STACK_PRICE = 5_000;
     private static final int MAX_ELYTRA_PRICE = 400_000_000;
 
     private final MyLabSMP plugin;
@@ -106,6 +107,13 @@ public class ShopGUI implements Listener {
                 List.of(ChatColor.GRAY + "A full stack of normal golden apples.")
         ));
         inventory.setItem(16, createRocketDisplayItem());
+        inventory.setItem(17, createShopItem(
+                Material.EXPERIENCE_BOTTLE,
+                ChatColor.AQUA + "64x Experience Bottles",
+                EXP_BOTTLE_STACK_PRICE,
+                64,
+                List.of(ChatColor.GRAY + "A full stack of experience bottles.")
+        ));
         inventory.setItem(22, createMaxElytraDisplayItem());
 
         player.openInventory(inventory);
@@ -373,6 +381,8 @@ public class ShopGUI implements Listener {
                 }
                 purchase(player, rockets, ROCKET_STACK_PRICE, "64 Flight Duration 3 Rockets");
             }
+            case 17 -> purchase(player, new ItemStack(Material.EXPERIENCE_BOTTLE, 64),
+                    EXP_BOTTLE_STACK_PRICE, "64 Experience Bottles");
             case 22 -> purchase(player, createMaxElytra(),
                     MAX_ELYTRA_PRICE, "Max Enchanted Elytra");
             default -> {
