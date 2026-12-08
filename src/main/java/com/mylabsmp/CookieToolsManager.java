@@ -42,6 +42,7 @@ public class CookieToolsManager implements Listener {
     private final NamespacedKey sellChestOwnerKey;
     private final NamespacedKey superFurnaceKey;
     private final NamespacedKey superFurnaceOwnerKey;
+    private final Set<UUID> processingSpecialBreaks = new HashSet<>();
 
     public CookieToolsManager(MyLabSMP plugin) {
         this.plugin = plugin;
@@ -64,13 +65,15 @@ public class CookieToolsManager implements Listener {
     public void onSpecialToolBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
         String type = getSpecialType(player.getInventory().getItemInMainHand());
-        if (type == null) {
+        if (type == null || processingSpecialBreaks.contains(player.getUniqueId())) {
             return;
         }
 
         Block origin = event.getBlock();
         if (type.equals("tree_axe") && isLog(origin.getType())) {
             Bukkit.getScheduler().runTask(plugin, () -> fellTree(player, origin));
+        } else if (type.equals("wide_mining_pickaxe")) {
+            Bukkit.getScheduler().runTask(plugin, () -> mineBlockAbove(player, origin));
         }
     }
 
@@ -143,8 +146,42 @@ public class CookieToolsManager implements Listener {
             return;
         }
 
-        for (Block log : logs) {
-            breakExtraBlock(player, log, tool, "tree_axe");
+        UUID playerId = player.getUniqueId();
+        if (!processingSpecialBreaks.add(playerId)) {
+            return;
+        }
+        try {
+            for (Block log : logs) {
+                breakExtraBlock(player, log, tool);
+            }
+        } finally {
+            processingSpecialBreaks.remove(playerId);
+        }
+    }
+
+    private void mineBlockAbove(Player player, Block origin) {
+        if (!player.isOnline() || !player.getWorld().equals(origin.getWorld())) {
+            return;
+        }
+        ItemStack tool = player.getInventory().getItemInMainHand();
+        if (!"wide_mining_pickaxe".equals(getSpecialType(tool))) {
+            return;
+        }
+
+        // Exactly two blocks tall and one block wide: the original block plus the block directly above.
+        Block above = origin.getRelative(0, 1, 0);
+        if (above.getY() >= above.getWorld().getMaxHeight()) {
+            return;
+        }
+
+        UUID playerId = player.getUniqueId();
+        if (!processingSpecialBreaks.add(playerId)) {
+            return;
+        }
+        try {
+            breakExtraBlock(player, above, tool);
+        } finally {
+            processingSpecialBreaks.remove(playerId);
         }
     }
 
@@ -153,7 +190,7 @@ public class CookieToolsManager implements Listener {
         return name.endsWith("_LOG") || name.endsWith("_WOOD");
     }
 
-    private void breakExtraBlock(Player player, Block block, ItemStack tool, String specialType) {
+    private void breakExtraBlock(Player player, Block block, ItemStack tool) {
         if (block.getType().isAir() || !block.getType().isBlock()
                 || block.getState() instanceof TileState
                 || block.getType() == Material.BEDROCK) {
@@ -173,6 +210,18 @@ public class CookieToolsManager implements Listener {
     private ItemStack smeltIfPossible(ItemStack input) {
         if (input == null || input.getType().isAir()) {
             return input;
+        }
+
+        // Explicit ore-drop mappings make the pickaxe reliable even if recipe lookup differs by server API.
+        Material directResult = switch (input.getType()) {
+            case RAW_IRON -> Material.IRON_INGOT;
+            case RAW_GOLD -> Material.GOLD_INGOT;
+            case RAW_COPPER -> Material.COPPER_INGOT;
+            case ANCIENT_DEBRIS -> Material.NETHERITE_SCRAP;
+            default -> null;
+        };
+        if (directResult != null) {
+            return new ItemStack(directResult, input.getAmount());
         }
 
         for (org.bukkit.inventory.Recipe recipe : Bukkit.getRecipesFor(new ItemStack(input.getType()))) {
