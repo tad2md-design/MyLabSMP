@@ -5,6 +5,7 @@ cookie-blocks: []
 cookies: {}
 cookie-shop-prices:
   instant-smelt-pickaxe: 1000
+  wide-mining-pickaxe: 2000
   netherite-armor-elytra: 2500
   tree-axe: 700
   sell-chest: 600
