@@ -26,6 +26,7 @@ public class MyLabSMP extends JavaPlugin {
     private NPCManager npcManager;
     private CookieShopGUI cookieShopGUI;
     private MobSackManager mobSackManager;
+    private EndAccessManager endAccessManager;
     private CookieToolsManager cookieToolsManager;
     private HomeManager homeManager;
     private AntiCheatManager antiCheatManager;
@@ -44,6 +45,7 @@ public class MyLabSMP extends JavaPlugin {
         randomTeleportManager = new RandomTeleportManager(this);
         cookieManager = new CookieManager(this);
         mobSackManager = new MobSackManager(this);
+        endAccessManager = new EndAccessManager(this);
         spawnProtectionManager = new SpawnProtectionManager(this);
         auctionHouse = new AuctionHouse(this);
         shopGUI = new ShopGUI(this);
@@ -58,6 +60,7 @@ public class MyLabSMP extends JavaPlugin {
         getServer().getPluginManager().registerEvents(shopGUI, this);
         getServer().getPluginManager().registerEvents(cookieShopGUI, this);
         getServer().getPluginManager().registerEvents(mobSackManager, this);
+        getServer().getPluginManager().registerEvents(endAccessManager, this);
         getServer().getPluginManager().registerEvents(homeManager, this);
         getCommand("spawn").setExecutor(spawnProtectionManager);
         getCommand("rtp").setExecutor(randomTeleportManager);
@@ -86,6 +89,9 @@ public class MyLabSMP extends JavaPlugin {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (command.getName().equalsIgnoreCase("openend")) {
+            return endAccessManager.openEnd(sender);
+        }
         if (command.getName().equalsIgnoreCase("performance")) {
             int chunks = 0, entities = 0;
             for (org.bukkit.World world : Bukkit.getWorlds()) {
