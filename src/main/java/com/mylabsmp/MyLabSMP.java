@@ -17,6 +17,7 @@ public class MyLabSMP extends JavaPlugin {
     private SellGUI sellGUI;
     private SpawnerManager spawnerManager;
     private TeamManager teamManager;
+    private TeamClaimManager teamClaimManager;
     private SidebarManager sidebarManager;
     private SpawnProtectionManager spawnProtectionManager;
     private AuctionHouse auctionHouse;
@@ -41,6 +42,7 @@ public class MyLabSMP extends JavaPlugin {
         sellGUI = new SellGUI(this);
         spawnerManager = new SpawnerManager(this);
         teamManager = new TeamManager(this);
+        teamClaimManager = new TeamClaimManager(this);
         sidebarManager = new SidebarManager(this);
         randomTeleportManager = new RandomTeleportManager(this);
         cookieManager = new CookieManager(this);
@@ -56,6 +58,8 @@ public class MyLabSMP extends JavaPlugin {
         antiCheatManager = new AntiCheatManager(this);
         oreSystemManager = new OreSystemManager(this);
 
+        getServer().getPluginManager().registerEvents(teamManager, this);
+        getServer().getPluginManager().registerEvents(teamClaimManager, this);
         getServer().getPluginManager().registerEvents(sellGUI, this);
         getServer().getPluginManager().registerEvents(shopGUI, this);
         getServer().getPluginManager().registerEvents(cookieShopGUI, this);
@@ -89,6 +93,14 @@ public class MyLabSMP extends JavaPlugin {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (command.getName().equalsIgnoreCase("claim")) {
+            if (!(sender instanceof Player player)) { sender.sendMessage("Only players can use this command."); return true; }
+            return teamClaimManager.handleCommand(player, args);
+        }
+        if (command.getName().equalsIgnoreCase("upgrade")) {
+            if (!(sender instanceof Player player)) { sender.sendMessage("Only players can use this command."); return true; }
+            return teamClaimManager.handleCommand(player, args);
+        }
         if (command.getName().equalsIgnoreCase("openend")) {
             return endAccessManager.openEnd(sender);
         }
