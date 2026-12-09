@@ -38,7 +38,11 @@ commands:
   spawn:
     description: Teleports to spawn
   team:
-    description: Team management
+    description: Opens team management GUI and team commands
+  claim:
+    description: Creates your team's protected base
+  upgrade:
+    description: Upgrades your team's protected base
   admin:
     description: Admin management
   gift:
