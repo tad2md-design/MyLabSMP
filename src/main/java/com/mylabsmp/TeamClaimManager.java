@@ -19,8 +19,8 @@ import java.util.*;
 public class TeamClaimManager implements Listener {
     private final MyLabSMP plugin;
     private final Map<UUID, Claim> claims=new HashMap<>();
-    private static final int[][] SIZES={{30,30,30},{60,60,60},{90,100,90}};
-    private static final int[] PRICES={0,100,1000};
+    private static final int[][] SIZES={{30,30,30},{60,60,60}};
+    private static final int[] PRICES={0,100};
     private static class Claim {
         UUID owner; String world; int x,y,z,dx,dz,stage;
         Claim(UUID o,String w,int x,int y,int z,int dx,int dz,int s){owner=o;world=w;this.x=x;this.y=y;this.z=z;this.dx=dx;this.dz=dz;stage=s;}
@@ -30,7 +30,7 @@ public class TeamClaimManager implements Listener {
         var sec=plugin.getConfig().getConfigurationSection("team-claims");if(sec==null)return;
         for(String k:sec.getKeys(false))try{
             UUID id=UUID.fromString(k);String p="team-claims."+k;
-            claims.put(id,new Claim(id,plugin.getConfig().getString(p+".world"),plugin.getConfig().getInt(p+".x"),plugin.getConfig().getInt(p+".y"),plugin.getConfig().getInt(p+".z"),plugin.getConfig().getInt(p+".dx"),plugin.getConfig().getInt(p+".dz"),plugin.getConfig().getInt(p+".stage")));
+            claims.put(id,new Claim(id,plugin.getConfig().getString(p+".world"),plugin.getConfig().getInt(p+".x"),plugin.getConfig().getInt(p+".y"),plugin.getConfig().getInt(p+".z"),plugin.getConfig().getInt(p+".dx"),plugin.getConfig().getInt(p+".dz"),Math.min(1,Math.max(0,plugin.getConfig().getInt(p+".stage")))));
         }catch(Exception ex){plugin.getLogger().warning("Invalid team claim "+k);}
     }
     private void save(){plugin.getConfig().set("team-claims",null);for(Claim c:claims.values()){String p="team-claims."+c.owner;plugin.getConfig().set(p+".world",c.world);plugin.getConfig().set(p+".x",c.x);plugin.getConfig().set(p+".y",c.y);plugin.getConfig().set(p+".z",c.z);plugin.getConfig().set(p+".dx",c.dx);plugin.getConfig().set(p+".dz",c.dz);plugin.getConfig().set(p+".stage",c.stage);}plugin.saveConfig();}
@@ -43,7 +43,7 @@ public class TeamClaimManager implements Listener {
             Claim c=new Claim(team,l.getWorld().getName(),l.getBlockX(),l.getBlockY(),l.getBlockZ(),dx,dz,0);
             if(overlaps(c,0,team)){p.sendMessage(ChatColor.RED+"Tady už zasahuje jiný claim.");return true;}
             claims.put(team,c);save();p.sendMessage(ChatColor.GREEN+"Claim vytvořen: 30 × 30 × 30. Výška nahoru, délka před tebou, tloušťka vlevo.");return true;}
-        if(a.length==1&&a[0].equalsIgnoreCase("save")){Claim c=claims.get(team);if(c==null){p.sendMessage(ChatColor.RED+"Nejdřív použij /claim.");return true;}if(c.stage>=2){p.sendMessage(ChatColor.YELLOW+"Máš největší velikost claimu.");return true;}int next=c.stage+1;if(!plugin.getCookieManager().removeCookies(team,PRICES[next])){p.sendMessage(ChatColor.RED+"Potřebuješ "+PRICES[next]+" Cookies týmu (majitele).");return true;}if(overlaps(c,next,team)){plugin.getCookieManager().addCookies(team,PRICES[next]);p.sendMessage(ChatColor.RED+"Větší claim by zasahoval do jiného claimu. Cookies vráceny.");return true;}c.stage=next;save();p.sendMessage(ChatColor.GREEN+"Claim vylepšen na "+SIZES[next][0]+" × "+SIZES[next][1]+" × "+SIZES[next][2]+".");return true;}
+        if(a.length==1&&a[0].equalsIgnoreCase("save")){Claim c=claims.get(team);if(c==null){p.sendMessage(ChatColor.RED+"Nejdřív použij /claim.");return true;}if(c.stage>=SIZES.length-1){p.sendMessage(ChatColor.YELLOW+"Máš největší velikost claimu.");return true;}int next=c.stage+1;if(!plugin.getCookieManager().removeCookies(team,PRICES[next])){p.sendMessage(ChatColor.RED+"Potřebuješ "+PRICES[next]+" Cookies týmu (majitele).");return true;}if(overlaps(c,next,team)){plugin.getCookieManager().addCookies(team,PRICES[next]);p.sendMessage(ChatColor.RED+"Větší claim by zasahoval do jiného claimu. Cookies vráceny.");return true;}c.stage=next;save();p.sendMessage(ChatColor.GREEN+"Claim vylepšen na "+SIZES[next][0]+" × "+SIZES[next][1]+" × "+SIZES[next][2]+".");return true;}
         p.sendMessage(ChatColor.YELLOW+"Použití: /claim nebo /upgrade save");return true;
     }
     private int[] bounds(Claim c,int stage){int[] s=SIZES[stage];int leftX=c.dz,leftZ=-c.dx;int ex=c.x+c.dx*(s[1]-1),ez=c.z+c.dz*(s[1]-1);int tx=c.x+leftX*(s[2]-1),tz=c.z+leftZ*(s[2]-1);int minX=Math.min(Math.min(c.x,ex),Math.min(tx,ex+tx-c.x));int maxX=Math.max(Math.max(c.x,ex),Math.max(tx,ex+tx-c.x));int minZ=Math.min(Math.min(c.z,ez),Math.min(tz,ez+tz-c.z));int maxZ=Math.max(Math.max(c.z,ez),Math.max(tz,ez+tz-c.z));return new int[]{minX,c.y,maxX,c.y+s[0]-1,minZ,maxZ};}
