@@ -143,7 +143,8 @@ public class MyLabSMP extends JavaPlugin {
                 admin.sendMessage(ChatColor.RED + "You are not allowed to use this command!"); return true;
             }
             if (args.length < 4 || !args[1].equalsIgnoreCase("spawner")) {
-                admin.sendMessage(ChatColor.YELLOW + "Usage: /give <player> spawner <amount> <mob>"); return true;
+                admin.sendMessage(ChatColor.YELLOW + "Usage: /give <player> spawner <amount> <mob> [level]");
+                return true;
             }
             Player target = Bukkit.getPlayerExact(args[0]);
             if (target == null) { admin.sendMessage(ChatColor.RED + "Player is not online!"); return true; }
@@ -151,17 +152,36 @@ public class MyLabSMP extends JavaPlugin {
             try { amount = Integer.parseInt(args[2]); }
             catch (NumberFormatException exception) { admin.sendMessage(ChatColor.RED + "Invalid amount!"); return true; }
             if (amount < 1 || amount > 64) { admin.sendMessage(ChatColor.RED + "Amount must be between 1 and 64!"); return true; }
-            String requestedMob = String.join(" ", Arrays.copyOfRange(args, 3, args.length));
+
+            long level = 1L;
+            int mobEnd = args.length;
+            if (args.length >= 5) {
+                try {
+                    level = Long.parseLong(args[args.length - 1]);
+                    mobEnd--;
+                } catch (NumberFormatException ignored) {
+                    // No numeric final argument: treat all remaining arguments as the mob name.
+                }
+            }
+            if (level < 1) {
+                admin.sendMessage(ChatColor.RED + "Spawner level must be at least 1!");
+                return true;
+            }
+
+            String requestedMob = String.join(" ", Arrays.copyOfRange(args, 3, mobEnd))
+                    .replace('_', ' ').trim().replaceAll("\\s+", " ");
             String mob = null;
             for (String availableMob : spawnerManager.getAllIncomes().keySet()) {
                 if (availableMob.equalsIgnoreCase(requestedMob)) { mob = availableMob; break; }
             }
-            if (mob == null) { admin.sendMessage(ChatColor.RED + "Unknown Money Spawner mob!"); return true; }
-            ItemStack item = spawnerManager.createSpawnerItem(mob, amount);
+            if (mob == null) { admin.sendMessage(ChatColor.RED + "Unknown Money Spawner mob: " + requestedMob); return true; }
+            ItemStack item = spawnerManager.createSpawnerItem(mob, amount, level);
             if (item == null) { admin.sendMessage(ChatColor.RED + "Could not create spawner!"); return true; }
             target.getInventory().addItem(item);
-            admin.sendMessage(ChatColor.GREEN + "Given " + amount + " " + mob + " Money Spawner(s) to " + target.getName() + "!");
-            target.sendMessage(ChatColor.GOLD + "You received " + amount + " " + mob + " Money Spawner(s)!");
+            admin.sendMessage(ChatColor.GREEN + "Given " + amount + " " + mob
+                    + " Money Spawner(s), Level " + level + " to " + target.getName() + "!");
+            target.sendMessage(ChatColor.GOLD + "You received " + amount + " " + mob
+                    + " Money Spawner(s), Level " + level + "!");
             return true;
         }
         if (!(sender instanceof Player player)) { sender.sendMessage("Only players can use this command."); return true; }
