@@ -4,6 +4,10 @@ package com.mylabsmp;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
+import org.bukkit.Color;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Mob;
@@ -26,6 +30,7 @@ import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerVelocityEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -42,22 +47,29 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
 
     private final String WORLD = "world";
 
-    private final double SPAWN_X = 21.2;
-    private final double SPAWN_Y = 69;
-    private final double SPAWN_Z = -55.5;
+    private final double SPAWN_X = -128.5;
+    private final double SPAWN_Y = 71.0;
+    private final double SPAWN_Z = -0.5;
 
-    private final int MIN_X = 16;
-    private final int MAX_X = 26;
-    private final int MIN_Y = 68;
-    private final int MAX_Y = 106;
-    private final int MIN_Z = -63;
-    private final int MAX_Z = -53;
+    private final int MIN_X = -136;
+    private final int MAX_X = -122;
+    private final int MIN_Y = 70;
+    private final int MAX_Y = 74;
+    private final int MIN_Z = -4;
+    private final int MAX_Z = 9;
+
+    private static final int SHOP_MIN_X = -126, SHOP_MAX_X = -125;
+    private static final int RTP_MIN_X = -133, RTP_MAX_X = -132;
+    private static final int PORTAL_MIN_Y = 71, PORTAL_MAX_Y = 73, PORTAL_Z = 6;
+    private final Set<UUID> insideShopPortal = new HashSet<>();
+    private final Set<UUID> insideRtpPortal = new HashSet<>();
 
     // Hráči, kteří už opustili spawn
     private final Set<UUID> leftSpawn = new HashSet<>();
 
     // Hráči, kterým už byla zobrazena zpráva o bariéře
     private final Set<UUID> blockedMessageSent = new HashSet<>();
+    private final Set<UUID> automaticRtpPending = new HashSet<>();
 
     public SpawnProtectionManager(MyLabSMP plugin) {
         this.plugin = plugin;
@@ -84,9 +96,15 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
                     10L,
                     10L
             );
+            createPortalLabels(world);
+            Bukkit.getScheduler().runTaskTimer(plugin, () -> spawnPortalEffects(world), 5L, 5L);
         } else {
             plugin.getLogger().warning("World 'world' was not found!");
         }
+    }
+
+    public void clearAutomaticRtpPending(UUID playerId) {
+        automaticRtpPending.remove(playerId);
     }
 
     private boolean isProtected(Location location) {
@@ -158,7 +176,79 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         }
     }
 
-    // Jednosměrný vstup na spawn – chová se jako bariéra
+    private boolean isInsidePortal(Location location, int minX, int maxX) {
+        if (location == null || location.getWorld() == null
+                || !location.getWorld().getName().equalsIgnoreCase(WORLD)) return false;
+        int x = location.getBlockX(), y = location.getBlockY(), z = location.getBlockZ();
+        return x >= minX && x <= maxX && y >= PORTAL_MIN_Y && y <= PORTAL_MAX_Y && z == PORTAL_Z;
+    }
+
+    private void createPortalLabels(World world) {
+        createPortalLabel(world, "mylabsmp_shop_portal_label", -125.0, "§6§lSHOP");
+        createPortalLabel(world, "mylabsmp_rtp_portal_label", -132.0, "§b§lRTP");
+    }
+
+    // Viditelné částicové efekty uvnitř obou portálových otvorů.
+    private void spawnPortalEffects(World world) {
+        for (int x = SHOP_MIN_X; x <= SHOP_MAX_X; x++) {
+            for (int y = PORTAL_MIN_Y; y <= PORTAL_MAX_Y; y++) {
+                Location point = new Location(world, x + 0.5, y + 0.5, PORTAL_Z + 0.5);
+                world.spawnParticle(Particle.FLAME, point, 5, 0.12, 0.28, 0.025, 0.005);
+                world.spawnParticle(Particle.END_ROD, point, 1, 0.10, 0.22, 0.02, 0.005);
+            }
+        }
+        for (int x = RTP_MIN_X; x <= RTP_MAX_X; x++) {
+            for (int y = PORTAL_MIN_Y; y <= PORTAL_MAX_Y; y++) {
+                Location point = new Location(world, x + 0.5, y + 0.5, PORTAL_Z + 0.5);
+                world.spawnParticle(Particle.PORTAL, point, 12, 0.18, 0.30, 0.025, 0.08);
+                world.spawnParticle(Particle.END_ROD, point, 1, 0.10, 0.22, 0.02, 0.005);
+            }
+        }
+    }
+
+    private void createPortalLabel(World world, String tag, double x, String text) {
+        // Přesný střed dvoublokového portálu; ponecháme vždy jen jeden hologram.
+        Location loc = new Location(world, x, 74.15, 6.5);
+        TextDisplay keep = null;
+
+        for (TextDisplay existing : world.getEntitiesByClass(TextDisplay.class)) {
+            if (!existing.getScoreboardTags().contains(tag)) {
+                continue;
+            }
+
+            if (keep == null) {
+                keep = existing;
+            } else {
+                // Odstraň všechny starší duplicitní kopie stejného nápisu.
+                existing.remove();
+            }
+        }
+
+        if (keep != null) {
+            keep.teleport(loc);
+            keep.setText(text);
+            keep.setBillboard(Display.Billboard.CENTER);
+            keep.setAlignment(TextDisplay.TextAlignment.CENTER);
+            keep.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+            keep.setSeeThrough(true);
+            keep.setShadowed(true);
+            keep.setLineWidth(200);
+            return;
+        }
+
+        world.spawn(loc, TextDisplay.class, display -> {
+            display.setText(text);
+            display.setBillboard(Display.Billboard.CENTER);
+            display.setAlignment(TextDisplay.TextAlignment.CENTER);
+            display.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+            display.setSeeThrough(true);
+            display.setShadowed(true);
+            display.setLineWidth(200);
+            display.addScoreboardTag(tag);
+        });
+    }
+
+    // Vstup do oblasti portálu otevře odpovídající funkci.
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
         if (event.getTo() == null) return;
@@ -174,10 +264,36 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
         boolean fromSpawn = isProtected(event.getFrom());
         boolean toSpawn = isProtected(event.getTo());
 
+        UUID playerId = player.getUniqueId();
+        boolean fromShop = isInsidePortal(event.getFrom(), SHOP_MIN_X, SHOP_MAX_X);
+        boolean toShop = isInsidePortal(event.getTo(), SHOP_MIN_X, SHOP_MAX_X);
+        boolean fromRtp = isInsidePortal(event.getFrom(), RTP_MIN_X, RTP_MAX_X);
+        boolean toRtp = isInsidePortal(event.getTo(), RTP_MIN_X, RTP_MAX_X);
+        if (!toShop) insideShopPortal.remove(playerId);
+        if (!toRtp) insideRtpPortal.remove(playerId);
+        if (toShop && !fromShop && insideShopPortal.add(playerId) && plugin.getShopGUI() != null) {
+            plugin.getShopGUI().open(player);
+        }
+        if (toRtp && !fromRtp && insideRtpPortal.add(playerId) && plugin.getRandomTeleportManager() != null) {
+            plugin.getRandomTeleportManager().teleportRandom(player, false);
+        }
+
         // Hráč opustil spawn
         if (fromSpawn && !toSpawn) {
             if (leftSpawn.add(player.getUniqueId())) {
                 saveLeftSpawn();
+            }
+
+            // After leaving the protected spawn, move the player away from spawn
+            // so waiting players cannot attack them just outside the border.
+            if (automaticRtpPending.add(player.getUniqueId())) {
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (player.isOnline() && !isProtected(player.getLocation())) {
+                        plugin.getRandomTeleportManager().teleportRandom(player, true);
+                    } else {
+                        automaticRtpPending.remove(player.getUniqueId());
+                    }
+                });
             }
         }
 
@@ -195,6 +311,15 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
                 );
             }
         }
+    }
+
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        insideShopPortal.remove(id);
+        insideRtpPortal.remove(id);
+        blockedMessageSent.remove(id);
+        automaticRtpPending.remove(id);
     }
 
     // Zákaz spawnování mobů uvnitř oblasti
@@ -366,6 +491,7 @@ public class SpawnProtectionManager implements Listener, CommandExecutor {
 
         leftSpawn.remove(player.getUniqueId());
         blockedMessageSent.remove(player.getUniqueId());
+        automaticRtpPending.remove(player.getUniqueId());
         saveLeftSpawn();
 
         player.teleport(

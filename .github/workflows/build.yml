@@ -3,6 +3,8 @@ name: Build MyLabSMP
 
 on:
   push:
+    branches: [ "main", "feature/shop-gui" ]
+  pull_request:
     branches: [ "main" ]
   workflow_dispatch:
 

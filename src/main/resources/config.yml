@@ -1,4 +1,23 @@
-
 balances: {}
-
 money-spawners: {}
+end-unlocked: false
+cookie-blocks: []
+cookies: {}
+cookie-shop-prices:
+  instant-smelt-pickaxe: 1000
+  wide-mining-pickaxe: 2000
+  netherite-armor-elytra: 2500
+  tree-axe: 700
+  sell-chest: 600
+  sell-stick: 450
+  super-furnace: 750
+  mini-ore-robot: 1000
+  mob-sack: 3000
+  coal-generator: 500
+  iron-generator: 600
+  gold-generator: 700
+  diamond-generator: 1000
+  emerald-generator: 1100
+  debris-generator: 2000
+  quartz-generator: 450
+  nether-gold-generator: 650

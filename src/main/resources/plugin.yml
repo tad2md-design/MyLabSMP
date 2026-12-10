@@ -1,4 +1,3 @@
-
 name: MyLabSMP
 version: 1.0
 main: com.mylabsmp.MyLabSMP
@@ -11,6 +10,15 @@ commands:
     description: Shows your balance
   shop:
     description: Opens the shop
+  cookies:
+    description: Shows your Cookie balance; admins can grant test Cookies
+    usage: /cookies or /cookies give <player> <amount>
+  cookieshop:
+    description: Opens the Cookie Shop
+  cookieblock:
+    description: Marks blocks where players earn Cookies
+  mylabnpc:
+    description: Creates shop villagers
   sell:
     description: Sells items
   orders:
@@ -19,8 +27,10 @@ commands:
     description: Opens auction house
   rtp:
     description: Random teleport
+  homes:
+    description: Opens your homes menu
   home:
-    description: Teleports home
+    description: Opens homes or teleports to a named home
   sethome:
     description: Sets home
   tpa:
@@ -28,12 +38,26 @@ commands:
   spawn:
     description: Teleports to spawn
   team:
-    description: Team management
+    description: Opens team management GUI and team commands
+  claim:
+    description: Creates your team's protected base
+  upgrade:
+    description: Upgrades your team's protected base
   admin:
     description: Admin management
   gift:
     description: Admin gift menu
   give:
     description: Gives a Money Spawner
-  spawn:
-    description: Teleports to the main spawn
+  openend:
+    description: Opens the End for all players (admin only)
+  performance:
+    description: Shows a server performance snapshot
+
+permissions:
+  mylabsmp.admin:
+    description: Allows access to MyLabSMP admin features and protected blocks
+    default: op
+  mylabsmp.anticheat.bypass:
+    description: Bypasses movement checks
+    default: op

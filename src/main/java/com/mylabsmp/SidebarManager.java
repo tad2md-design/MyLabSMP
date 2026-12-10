@@ -1,4 +1,3 @@
-
 package com.mylabsmp;
 
 import org.bukkit.Bukkit;
@@ -40,12 +39,12 @@ public class SidebarManager {
 
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
 
-            for (int i = 0; i < 5; i++) {
+            for (int i = 0; i < 6; i++) {
                 String entry = ChatColor.values()[i].toString();
 
                 Team team = board.registerNewTeam("line" + i);
                 team.addEntry(entry);
-                objective.getScore(entry).setScore(5 - i);
+                objective.getScore(entry).setScore(6 - i);
             }
 
             boards.put(uuid, board);
@@ -53,6 +52,7 @@ public class SidebarManager {
 
         double balance = plugin.getEconomy().getBalance(uuid);
         double income = getPlayerIncome(uuid);
+        int cookies = plugin.getCookieManager().getCookies(uuid);
 
         setLine(board, 0,
                 ChatColor.GRAY + "----------------", "");
@@ -66,9 +66,13 @@ public class SidebarManager {
                 ChatColor.GREEN + formatNumber(income) + "$/s");
 
         setLine(board, 3,
-                ChatColor.GRAY + "----------------", "");
+                ChatColor.GOLD + "🍪 Cookies: ",
+                ChatColor.YELLOW + String.valueOf(cookies));
 
         setLine(board, 4,
+                ChatColor.GRAY + "----------------", "");
+
+        setLine(board, 5,
                 ChatColor.AQUA + "MY LAB SMP", "");
 
         player.setScoreboard(board);
