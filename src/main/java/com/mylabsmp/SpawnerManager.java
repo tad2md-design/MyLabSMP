@@ -225,6 +225,7 @@ public class SpawnerManager implements Listener {
 
     @EventHandler
     public void onSpawnerPlace(BlockPlaceEvent event) {
+        if (event.isCancelled()) return;
         ItemStack item = event.getItemInHand();
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return;
@@ -245,6 +246,7 @@ public class SpawnerManager implements Listener {
     // Shift + pravé kliknutí stejným typem spawneru na položený spawner = sloučení levelů.
     @EventHandler
     public void onSpawnerMerge(PlayerInteractEvent event) {
+        if (event.isCancelled()) return;
         if (event.getHand() != EquipmentSlot.HAND
                 || event.getAction() != Action.RIGHT_CLICK_BLOCK
                 || !event.getPlayer().isSneaking()
@@ -352,6 +354,9 @@ public class SpawnerManager implements Listener {
 
     @EventHandler
     public void onSpawnerBreak(BlockBreakEvent event) {
+        // A claim may already have cancelled this break. Never drop or unregister
+        // the spawner when protection denied the action.
+        if (event.isCancelled()) return;
         Location location = event.getBlock().getLocation();
         String key = getKey(location);
 
