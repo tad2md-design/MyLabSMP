@@ -37,6 +37,12 @@ public class MyLabSMP extends JavaPlugin {
     public void onEnable() {
         instance = this;
         saveDefaultConfig();
+        // Do not keep spawn chunks loaded when no player is nearby.
+        // Player view-distance still controls which chunks are loaded around players.
+        for (org.bukkit.World world : Bukkit.getWorlds()) {
+            world.setKeepSpawnInMemory(false);
+            getLogger().info("Disabled keep-spawn-loaded for world: " + world.getName());
+        }
         economy = new EconomyManager(this);
         sellManager = new SellManager(this);
         sellGUI = new SellGUI(this);
