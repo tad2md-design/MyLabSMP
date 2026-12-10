@@ -31,7 +31,19 @@ public class TeamManager implements Listener {
         Inventory inventory;
         public Inventory getInventory() { return inventory; }
     }
-    public TeamManager(MyLabSMP plugin) { this.plugin=plugin; loadTeams(); }
+    public TeamManager(MyLabSMP plugin) {
+        this.plugin=plugin;
+        // One-time reset for legacy UUID-based teams after the server switched to offline-mode.
+        // This does not touch worlds, inventories, player data, or Cookie balances.
+        if(!plugin.getConfig().getBoolean("teams-reset-offline-uuid-v1",false)){
+            plugin.getConfig().set("teams",null);
+            plugin.getConfig().set("teams-reset-offline-uuid-v1",true);
+            plugin.saveConfig();
+            plugin.getLogger().info("Legacy teams cleared once; players can create fresh teams.");
+        } else {
+            loadTeams();
+        }
+    }
     private void loadTeams() {
         ConfigurationSection section=plugin.getConfig().getConfigurationSection("teams");
         if(section==null)return;
