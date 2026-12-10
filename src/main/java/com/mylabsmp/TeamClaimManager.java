@@ -13,6 +13,9 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.inventory.InventoryPickupItemEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 
 import java.util.*;
 
@@ -25,7 +28,19 @@ public class TeamClaimManager implements Listener {
         UUID owner; String world; int x,y,z,dx,dz,stage;
         Claim(UUID o,String w,int x,int y,int z,int dx,int dz,int s){owner=o;world=w;this.x=x;this.y=y;this.z=z;this.dx=dx;this.dz=dz;stage=s;}
     }
-    public TeamClaimManager(MyLabSMP plugin){this.plugin=plugin;load();}
+    public TeamClaimManager(MyLabSMP plugin){
+        this.plugin=plugin;
+        // Clear legacy claims once after this protection reset, then preserve all new claims.
+        if(!plugin.getConfig().getBoolean("team-claims-reset-v2",false)){
+            claims.clear();
+            plugin.getConfig().set("team-claims",null);
+            plugin.getConfig().set("team-claims-reset-v2",true);
+            plugin.saveConfig();
+            plugin.getLogger().info("Legacy team claims cleared once; players can create fresh claims.");
+        }else{
+            load();
+        }
+    }
     private void load(){
         var sec=plugin.getConfig().getConfigurationSection("team-claims");if(sec==null)return;
         for(String k:sec.getKeys(false))try{
@@ -57,6 +72,20 @@ public class TeamClaimManager implements Listener {
     @EventHandler public void bucketEmpty(PlayerBucketEmptyEvent e){if(!allowed(e.getPlayer(),e.getBlock().getRelative(e.getBlockFace()).getLocation())){e.setCancelled(true);deny(e.getPlayer());}}
     @EventHandler public void bucketFill(PlayerBucketFillEvent e){if(!allowed(e.getPlayer(),e.getBlock().getLocation())){e.setCancelled(true);deny(e.getPlayer());}}
     @EventHandler public void interactEntity(PlayerInteractEntityEvent e){if(!allowed(e.getPlayer(),e.getRightClicked().getLocation())){e.setCancelled(true);deny(e.getPlayer());}}
+    @EventHandler public void inventoryOpen(InventoryOpenEvent e){
+        if(!(e.getPlayer() instanceof Player p))return;
+        Location location=e.getInventory().getLocation();
+        if(location!=null&&!allowed(p,location)){e.setCancelled(true);deny(p);}
+    }
+    @EventHandler public void inventoryMove(InventoryMoveItemEvent e){
+        Location source=e.getSource().getLocation();
+        Location destination=e.getDestination().getLocation();
+        if((source!=null&&at(source)!=null)||(destination!=null&&at(destination)!=null))e.setCancelled(true);
+    }
+    @EventHandler public void inventoryPickup(InventoryPickupItemEvent e){
+        Location location=e.getInventory().getLocation();
+        if(location!=null&&at(location)!=null)e.setCancelled(true);
+    }
     @EventHandler public void entityExplode(EntityExplodeEvent e){e.blockList().removeIf(b->at(b.getLocation())!=null);}
     @EventHandler public void blockExplode(BlockExplodeEvent e){e.blockList().removeIf(b->at(b.getLocation())!=null);}
 }
