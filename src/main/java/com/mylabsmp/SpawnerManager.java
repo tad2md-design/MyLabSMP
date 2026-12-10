@@ -8,6 +8,8 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.EntityType;
+import org.bukkit.block.CreatureSpawner;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.EventHandler;
@@ -236,6 +238,19 @@ public class SpawnerManager implements Listener {
         long level = meta.getPersistentDataContainer().getOrDefault(
                 spawnerLevelKey, PersistentDataType.LONG, 1L
         );
+        // Set the actual mob shown inside the placed spawner cage.
+        if (event.getBlockPlaced().getState() instanceof CreatureSpawner creatureSpawner) {
+            try {
+                EntityType entityType = EntityType.valueOf(
+                        mob.toUpperCase(java.util.Locale.ROOT).replace(' ', '_')
+                );
+                creatureSpawner.setSpawnedType(entityType);
+                creatureSpawner.update(true, false);
+            } catch (IllegalArgumentException ignored) {
+                plugin.getLogger().warning("Could not set spawner display mob for: " + mob);
+            }
+        }
+
         registerSpawner(event.getBlockPlaced().getLocation(), mob,
                 event.getPlayer().getUniqueId(), Math.max(1L, level));
 
