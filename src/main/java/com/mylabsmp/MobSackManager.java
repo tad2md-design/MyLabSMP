@@ -107,7 +107,8 @@ public class MobSackManager implements Listener {
     @EventHandler
     public void onRelease(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND
-                || event.getAction() != Action.RIGHT_CLICK_AIR
+                || (event.getAction() != Action.RIGHT_CLICK_AIR
+                && event.getAction() != Action.RIGHT_CLICK_BLOCK)
                 || !event.getPlayer().isSneaking()) return;
 
         Player player = event.getPlayer();
